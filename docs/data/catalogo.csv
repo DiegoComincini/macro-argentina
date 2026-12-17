@@ -6,7 +6,7 @@ tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-17,1746.3,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-14,49734.0,ok,False
 riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-16,877.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.244,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.3359,ok,False
 petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.42,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-15,25.125,ok,False
@@ -21,7 +21,7 @@ rem_12m,Inflación esperada próximos 12 meses (REM),% i.a.,M,Precios,BCRA - REM
 emae,EMAE desestacionalizado,índice 2004=100,M,Actividad,INDEC,"Estimador mensual de la actividad económica, proxy mensual del PBI. La versión desestacionalizada permite comparar mes contra mes.",2026-08-01,149.8907,ok,False
 emae_original,EMAE original,índice 2004=100,M,Actividad,INDEC,Serie sin desestacionalizar; se usa para la variación interanual.,2026-08-01,147.7532,ok,False
 desempleo,Tasa de desocupación,% PEA,Q,Actividad,INDEC - EPH,Porcentaje de la población económicamente activa que busca trabajo y no consigue. Trimestral.,2026-04-01,7.9,ok,False
-pobreza,Pobreza (personas),% de personas,S,Actividad,INDEC - EPH,"Porcentaje de personas bajo la línea de pobreza, 31 aglomerados urbanos. Semestral.",2026-07-01,0.323,ok,False
+pobreza,Pobreza (personas),% de personas,S,Actividad,INDEC - EPH,"Porcentaje de personas bajo la línea de pobreza, 31 aglomerados urbanos. Semestral.",2026-07-01,32.3,ok,False
 confianza,Índice de confianza del consumidor,índice,M,Actividad,UTDT,Encuesta de la Universidad Di Tella sobre la percepción de los hogares. Anticipa consumo.,2026-10-01,41.5176,ok,False
 salarios,Índice de salarios (total),índice oct-2016=100,M,Ingresos,INDEC,Salarios registrados (privados y públicos) y no registrados.,2026-08-01,9973.55,ok,False
 ripte,RIPTE,$ por mes,M,Ingresos,Secretaría de Trabajo,Remuneración imponible promedio de los trabajadores estables registrados.,2026-08-01,1915878.76,ok,False
