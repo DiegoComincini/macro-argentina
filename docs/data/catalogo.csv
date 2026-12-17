@@ -6,8 +6,8 @@ tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-17,1746.3,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-14,49734.0,ok,False
 riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-16,877.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.6114,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.41,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.7951,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.35,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-15,25.125,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-15,24.72,ok,False
@@ -31,9 +31,44 @@ resultado_financiero,Resultado financiero SPNF (IMIG),millones de $,M,Fiscal,Min
 recaudacion,Recaudación tributaria total,millones de $,M,Fiscal,ARCA (ex AFIP),Impuestos recaudados por la Nación. Deflactada por IPC indica si la economía y el fisco ganan o pierden ingresos reales.,2026-10-01,21608201.3164,ok,False
 exportaciones,Exportaciones,millones de USD,M,Externo,INDEC - ICA,Ventas de bienes al exterior.,2026-09-01,10035.9752,ok,False
 importaciones,Importaciones,millones de USD,M,Externo,INDEC - ICA,Compras de bienes al exterior.,2026-09-01,7059.5012,ok,False
+super_const,Ventas en supermercados a precios constantes,millones de $ constantes,M,Consumo,INDEC,"Consumo masivo (alimentos, limpieza, bebidas). Se mira en variación interanual.",2026-08-01,21851.992,ok,False
+super_desest,"Ventas en supermercados, serie desestacionalizada",índice 2017=100,M,Consumo,INDEC,"Permite comparar mes contra mes sin el efecto de las fiestas, el aguinaldo o las vacaciones.",2026-08-01,80.4521,ok,False
+mayoristas_const,Ventas en autoservicios mayoristas a precios constantes,millones de $ constantes,M,Consumo,INDEC,Canal mayorista: anticipa al minorista y refleja el consumo de comercios de barrio.,2026-08-01,3375.3782,ok,False
+prest_personales,Préstamos personales al sector privado,millones de $,D,Consumo,BCRA,Stock de préstamos personales en pesos.,2026-12-11,22889808.0,ok,False
+prest_tarjetas,Financiación con tarjetas de crédito,millones de $,D,Consumo,BCRA,Saldo financiado con tarjetas de crédito en pesos.,2026-12-11,23410501.0,ok,False
+consumo_privado,Consumo privado (Cuentas Nacionales),millones de $ corrientes,Q,Consumo,INDEC,"Gasto de consumo de los hogares, trimestral y con rezago de un trimestre.",2025-10-01,656592117.8841,ok,False
+pf_privado_tradicional,Plazos fijos del sector privado (tradicionales),millones de $,D,Ahorro,BCRA,,2026-12-11,70959575.002,ok,False
+pf_privado_uva,Plazos fijos del sector privado (UVA),millones de $,D,Ahorro,BCRA,,2026-12-11,1405424.998,ok,False
+tasa_pf,Tasa de plazo fijo a 30 días,% TNA,D,Ahorro,BCRA,Tasa promedio que pagan los bancos por plazos fijos a 30 días.,2026-12-15,22.31,ok,False
+depositos_usd,Depósitos en dólares del sector privado,millones de USD,M,Ahorro,BCRA,Dólares que familias y empresas tienen depositados en bancos argentinos.,2026-09-01,62848141.2885,ok,False
+fae_privado,Formación de activos externos del sector privado no financiero,millones de USD,M,Ahorro,BCRA - Balance cambiario,Compras netas de dólares de personas y empresas en el mercado oficial (atesoramiento). Mide la dolarización del ahorro.,2026-08-01,-2677.482,ok,False
+ahorro_nacional,Ahorro nacional bruto,millones de $ corrientes,Q,Ahorro,INDEC,Trimestral.,,,error: serie vacía,False
+fci_mm,Patrimonio de los FCI money market en pesos,millones de $,D,Ahorro,CNV/CAFCI vía datos.gob.ar y argentinadatos,Fondos de liquidez inmediata: hoy son la 'cuenta remunerada' de hogares y empresas.,,,error: Invalid comparison between dtype=int64 and str,False
+ingreso_disponible,Ingreso nacional bruto disponible,millones de $ corrientes,Q,Ahorro,INDEC,"Denominador para medir consumo, inversión y ahorro como % del ingreso.",,,error: serie vacía,False
+isac,ISAC (insumos de la construcción),índice 2004=100,M,Inversión real,INDEC,Despachos de insumos para la construcción: el mejor indicador mensual de la inversión.,2026-09-01,168.6662,ok,False
+ipi,IPI manufacturero desestacionalizado,índice 2004=100,M,Inversión real,INDEC,Producción industrial sin efecto estacional.,2026-09-01,115.0705,ok,False
+ipi_original,"IPI manufacturero, serie original",índice 2004=100,M,Inversión real,INDEC,,2026-09-01,122.4367,ok,False
+impo_bk,Importaciones de bienes de capital,millones de USD,M,Inversión real,INDEC - ICA,Maquinaria y equipos importados: la parte de la inversión que se hace con dólares.,2026-09-01,1412.9494,ok,False
+fbcf,Formación bruta de capital fijo (inversión),millones de $ corrientes,Q,Inversión real,INDEC,Trimestral.,2025-10-01,147017020.3411,ok,False
+merval,Índice Merval,puntos,D,Inversión financiera,BYMA vía datos.gob.ar y Yahoo Finance,"Principales acciones argentinas, en pesos.",2026-10-16,2848945.25,ok,False
+gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-16,88120.0,ok,False
+al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-16,85130.0,ok,False
+prest_hipotecarios,Préstamos hipotecarios al sector privado,millones de $,D,Inversión financiera,BCRA,Stock de créditos hipotecarios. Su crecimiento real indica vuelta del crédito de largo plazo.,2026-12-11,10271718.0,ok,False
+var_res_encajes,Variación de reservas por efectivo mínimo (encajes),millones de USD,D,Reservas,BCRA,Cambio diario de los encajes en dólares que los bancos depositan en el BCRA.,2026-12-11,208.7915,ok,False
+usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-17,6.713,ok,False
 brecha_blue,Brecha dólar blue vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,4.8987,ok,True
 brecha_mep,Brecha dólar MEP vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,2.0356,ok,True
 brecha_ccl,Brecha dólar CCL vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,7.7557,ok,True
+credito_consumo,Crédito al consumo (personales + tarjetas),millones de $,D,Consumo,Cálculo propio,,2026-12-11,46300309.0,ok,True
+pf_privado,Plazos fijos del sector privado (total),millones de $,D,Ahorro,Cálculo propio,,2026-12-11,72365000.0,ok,True
+tasa_pf_tea,"Tasa de plazo fijo 30 días, efectiva anual",% TEA,D,Ahorro,Cálculo propio,,2026-12-15,24.7422,ok,True
+merval_ccl,Merval en dólares CCL,USD,D,Inversión financiera,Cálculo propio,,2026-10-16,1758.0656,ok,True
+gd30_usd,GD30 en dólares (precio en pesos / CCL),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-16,50.461,ok,True
+al30_usd,AL30 en dólares (precio en pesos / MEP),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-16,51.4816,ok,True
+encajes_usd,Encajes en dólares (estimados),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,-3891.9842,ok,True
+swap_china_usd,Swap con China valuado en dólares,millones de USD,D,Reservas,Cálculo propio,,2026-12-14,19466.6144,ok,True
+otros_pasivos_usd,Otros pasivos de corto plazo (repos),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,3000.0,ok,True
+reservas_netas,Reservas netas (estimación propia),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,31159.3698,ok,True
 ipc_mensual,Inflación mensual (IPC),% m/m,M,Precios,Cálculo propio,,2026-11-01,1.5,ok,True
 ipc_interanual,Inflación interanual (IPC),% i.a.,M,Precios,Cálculo propio,,2026-11-01,31.8692,ok,True
 salario_real,Salario real (Índice de salarios / IPC),índice ene-2017=100,M,Ingresos,Cálculo propio,,2026-08-01,79.0646,ok,True
@@ -51,3 +86,15 @@ prestamos_ia,"Préstamos al sector privado, variación interanual",% i.a.,M,Fina
 saldo_comercial,Saldo comercial (expo - impo),millones de USD,M,Externo,Cálculo propio,,2026-09-01,2976.474,ok,True
 emae_mensual,"EMAE desestacionalizado, variación mensual",% m/m,M,Actividad,Cálculo propio,,2026-08-01,0.066,ok,True
 emae_interanual,"EMAE original, variación interanual",% i.a.,M,Actividad,Cálculo propio,,2026-08-01,-1.7443,ok,True
+super_ia,"Ventas en supermercados (precios constantes), variación interanual",% i.a.,M,Consumo,Cálculo propio,,2026-08-01,-3.742,ok,True
+mayoristas_ia,"Ventas en mayoristas (precios constantes), variación interanual",% i.a.,M,Consumo,Cálculo propio,,2026-08-01,-3.6191,ok,True
+credito_consumo_real_ia,"Crédito al consumo real, variación interanual",% i.a. real,M,Consumo,Cálculo propio,,2026-11-01,-10.6761,ok,True
+consumo_privado_real_ia,"Consumo privado real, variación interanual (deflactado con IPC)",% i.a. real,Q,Consumo,Cálculo propio,,2025-10-01,3.6271,ok,True
+pf_privado_real,Plazos fijos privados en pesos de hoy,millones de $ constantes,M,Ahorro,Cálculo propio,,2026-11-01,71539470.0,ok,True
+pf_privado_real_ia,"Plazos fijos privados reales, variación interanual",% i.a. real,M,Ahorro,Cálculo propio,,2026-11-01,4.2651,ok,True
+tasa_pf_real,Tasa real de plazo fijo ex ante (TEA vs. inflación esperada REM),% anual,M,Ahorro,Cálculo propio,,2026-11-01,0.0687,ok,True
+isac_ia,"ISAC, variación interanual",% i.a.,M,Inversión real,Cálculo propio,,2026-09-01,5.0775,ok,True
+ipi_ia,"IPI manufacturero, variación interanual",% i.a.,M,Inversión real,Cálculo propio,,2026-09-01,-1.7802,ok,True
+impo_bk_ia,"Importaciones de bienes de capital, variación interanual",% i.a.,M,Inversión real,Cálculo propio,,2026-09-01,-10.385,ok,True
+fbcf_real_ia,"Inversión (FBCF) real, variación interanual (deflactada con IPC)",% i.a. real,Q,Inversión real,Cálculo propio,,2025-10-01,-3.3605,ok,True
+hipotecarios_real_ia,"Préstamos hipotecarios reales, variación interanual",% i.a. real,M,Inversión financiera,Cálculo propio,,2026-11-01,24.5842,ok,True
