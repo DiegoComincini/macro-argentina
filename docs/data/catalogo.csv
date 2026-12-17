@@ -6,7 +6,7 @@ tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-17,1746.3,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-14,49734.0,ok,False
 riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-16,877.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.887,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.6114,ok,False
 petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.41,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-15,25.125,ok,False
@@ -16,7 +16,8 @@ base_monetaria,Base monetaria,millones de $,D,Monetario,BCRA,Billetes y monedas 
 depositos,Depósitos totales en el sistema financiero,millones de $,D,Financiero,BCRA,Depósitos en pesos en entidades financieras.,2026-12-14,264410900.0,ok,False
 prestamos,Préstamos al sector privado,millones de $,D,Financiero,BCRA,Crédito de los bancos a familias y empresas. Muestra la profundidad financiera.,2026-12-14,157559512.0,ok,False
 m2,M2,millones de $,D,Monetario,BCRA,Circulante en poder del público más cuentas corrientes y cajas de ahorro (sectores público y privado).,2026-12-11,100175066.0,ok,False
-ipc,"IPC nacional, nivel general",índice dic-2016=100,M,Precios,INDEC,Índice de precios al consumidor. De acá salen la inflación mensual e interanual.,2026-10-01,12785.9321,ok,False
+ipc,"IPC nacional, nivel general",índice dic-2016=100,M,Precios,INDEC,Índice de precios al consumidor. De acá salen la inflación mensual e interanual.,2026-11-01,12977.7211,ok,False
+ipc_bcra,Inflación mensual publicada por el BCRA,% m/m,M,Precios,INDEC vía BCRA,"Mismo dato del INDEC, que el BCRA carga el día de la publicación. Se usa para completar el IPC cuando datos.gob.ar todavía no lo actualizó.",2026-11-30,1.5,ok,False
 rem_12m,Inflación esperada próximos 12 meses (REM),% i.a.,M,Precios,BCRA - REM,Mediana de lo que esperan los analistas que encuesta el BCRA. Sirve para calcular la tasa real ex ante.,2026-11-30,23.5,ok,False
 emae,EMAE desestacionalizado,índice 2004=100,M,Actividad,INDEC,"Estimador mensual de la actividad económica, proxy mensual del PBI. La versión desestacionalizada permite comparar mes contra mes.",2026-08-01,149.8907,ok,False
 emae_original,EMAE original,índice 2004=100,M,Actividad,INDEC,Serie sin desestacionalizar; se usa para la variación interanual.,2026-08-01,147.7532,ok,False
@@ -33,12 +34,12 @@ importaciones,Importaciones,millones de USD,M,Externo,INDEC - ICA,Compras de bie
 brecha_blue,Brecha dólar blue vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,4.8987,ok,True
 brecha_mep,Brecha dólar MEP vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,2.0356,ok,True
 brecha_ccl,Brecha dólar CCL vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,7.7557,ok,True
-ipc_mensual,Inflación mensual (IPC),% m/m,M,Precios,Cálculo propio,,2026-10-01,2.1718,ok,True
-ipc_interanual,Inflación interanual (IPC),% i.a.,M,Precios,Cálculo propio,,2026-10-01,33.1332,ok,True
+ipc_mensual,Inflación mensual (IPC),% m/m,M,Precios,Cálculo propio,,2026-11-01,1.5,ok,True
+ipc_interanual,Inflación interanual (IPC),% i.a.,M,Precios,Cálculo propio,,2026-11-01,31.8692,ok,True
 salario_real,Salario real (Índice de salarios / IPC),índice ene-2017=100,M,Ingresos,Cálculo propio,,2026-08-01,79.0646,ok,True
 ripte_real,RIPTE real (RIPTE / IPC),índice ene-2017=100,M,Ingresos,Cálculo propio,,2026-08-01,75.3186,ok,True
-primario_real,"Resultado primario SPN, en pesos del último mes",millones de $ constantes,M,Fiscal,Cálculo propio,,2026-09-01,1458645.3683,ok,True
-financiero_real,"Resultado financiero SPN, en pesos del último mes",millones de $ constantes,M,Fiscal,Cálculo propio,,2026-09-01,998395.5717,ok,True
+primario_real,"Resultado primario SPN, en pesos del último mes",millones de $ constantes,M,Fiscal,Cálculo propio,,2026-09-01,1480525.0489,ok,True
+financiero_real,"Resultado financiero SPN, en pesos del último mes",millones de $ constantes,M,Fiscal,Cálculo propio,,2026-09-01,1013371.5053,ok,True
 recaudacion_real_ia,"Recaudación real, variación interanual",% i.a. real,M,Fiscal,Cálculo propio,,2026-10-01,0.4006,ok,True
 tasa_politica_real,Tasa de política real ex ante (vs. inflación esperada REM),% anual,M,Monetario,Cálculo propio,,2025-07-01,6.5235,ok,True
 badlar_real,Tasa BADLAR real ex ante (vs. inflación esperada REM),% anual,M,Monetario,Cálculo propio,,2026-11-01,-0.905,ok,True
