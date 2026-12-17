@@ -115,7 +115,24 @@ def other():
 if __name__ == "__main__":
     qs = [x.strip() for a in sys.argv[1:] for x in a.split(";") if x.strip()]
     for q in (qs or QUERIES):
-        search(q)
+        if q.startswith("url:"):
+            try:
+                r = S.get(q[4:], timeout=60)
+                print(f"\n### {q}: HTTP {r.status_code} {r.text[:700]}")
+            except Exception as e:
+                print(f"\n### {q}: ERROR {e}")
+        elif q.startswith("bcra:"):
+            vid, desde = (q[5:].split(",") + ["2003-01-01"])[:2]
+            try:
+                r = S.get(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/{vid}", params={"desde": desde, "limit": 3000}, timeout=60, verify=False)
+                det = r.json()["results"][0]["detalle"]
+                print(f"\n### {q}: {len(det)} obs; últimos {det[:3]}; primeros {det[-3:]}")
+            except Exception as e:
+                print(f"\n### {q}: ERROR {e}")
+        else:
+            search(q)
+    if qs:
+        sys.exit(0)
     print("\n### Candidatos")
     for c in CANDIDATES:
         check(c)
