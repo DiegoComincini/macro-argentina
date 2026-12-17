@@ -352,7 +352,7 @@ function renderReservas(m) {
       <tr><td><b>= Reservas netas</b></td><td class="r"><b>${fmt(rn)}</b></td></tr>
     </table>
     <div style="color:var(--text-secondary)">En millones de USD.
-    <p style="margin:6px 0"><b>Encajes:</b> son dólares de los ahorristas que los bancos depositan en el BCRA; cuentan en las brutas pero no son del BCRA. Se reconstruyen sumando la “variación de reservas por efectivo mínimo” que el BCRA publica a diario desde 2003.</p>
+    <p style="margin:6px 0"><b>Encajes:</b> son dólares de los ahorristas que los bancos depositan en el BCRA; cuentan en las brutas pero no son del BCRA. El BCRA no publica el stock en su API, así que se estima como el 40% de los depósitos en dólares totales (supuesto ajustable) y se actualiza día a día con la “variación de reservas por efectivo mínimo”.</p>
     <p style="margin:6px 0"><b>Swap con China:</b> se descuenta completo porque no es de libre disponibilidad.</p>
     <p style="margin:6px 0"><b>Otros pasivos de corto plazo</b> cargados:</p><ul style="margin:4px 0">${pas || '<li>ninguno</li>'}</ul>
     <p style="margin:6px 0">No se restan los préstamos del FMI ni los BOPREAL, porque vencen a más de un año. El criterio del FMI sí descuenta sus préstamos, así que da un número más bajo. Es una estimación propia, no un dato oficial: los supuestos están en <code>scripts/reservas_netas.py</code> y conviene revisarlos cuando hay nuevos repos o swaps.</p></div></div>`;

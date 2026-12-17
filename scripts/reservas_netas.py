@@ -5,16 +5,19 @@ Reservas netas = reservas brutas
                  - swap con China (130.000 millones de yuanes, valuado al tipo de cambio del día)
                  - otros pasivos de corto plazo en moneda extranjera (tabla de abajo)
 
-Encajes: el BCRA publica a diario la "variación de reservas por efectivo mínimo".
-Su suma acumulada desde 2003 reconstruye el stock de encajes (a comienzos de 2003,
-tras la pesificación, los depósitos en dólares eran casi nulos, así que el error de
-arranque es chico).
+Encajes: el BCRA no publica el stock de encajes en dólares en su API. Se estima como
+una proporción (COEF_ENCAJES) de los depósitos en dólares totales (sector privado y
+público, dato mensual del BCRA). Para los días posteriores al último dato de depósitos
+se suma la "variación de reservas por efectivo mínimo" que el BCRA publica a diario.
+COEF_ENCAJES es un supuesto: ajustalo si tenés un dato oficial o de consultoras.
 
 Otros pasivos: cada fila es un préstamo que entra en las reservas brutas pero que el
 BCRA debe devolver. Se resta desde la fecha de ingreso hasta la de cancelación.
 Agregá o cerrá filas cuando haya novedades (repos con bancos, uso del swap con el Tesoro
 de EE.UU., préstamos de organismos de corto plazo, etc.).
 """
+
+COEF_ENCAJES = 0.40  # encajes en el BCRA / depósitos en dólares totales (supuesto)
 
 SWAP_CHINA_CNY = 130_000  # millones de yuanes
 SWAP_CHINA_DESDE = "2009-04-01"

@@ -159,6 +159,8 @@ def src_fci(_=None) -> pd.Series:
         print(f"    fci datos.gob.ar: {e}")
 
     def total(lista):
+        if not isinstance(lista, list) or len(lista) < 80:  # día con datos incompletos
+            return None
         pesos = [x for x in lista if not any(w in x["fondo"].lower() for w in ("dólar", "dolar", "usd", "u$s"))]
         vals = [x.get("patrimonio") or 0 for x in pesos]
         return sum(vals) / 1e6 if vals else None
@@ -424,8 +426,20 @@ def derive_ampliado(data):
     res = g("reservas")
     if not res.empty:
         idx = res.index
-        enc = g("var_res_encajes").sort_index().cumsum()
-        enc = enc.reindex(idx.union(enc.index)).ffill().reindex(idx).fillna(0)
+        dep = g("depositos_usd_total").sort_index()
+        enc = pd.Series(0.0, index=idx)
+        if not dep.empty:
+            base = (dep * rn.COEF_ENCAJES)
+            # el dato mensual se toma como saldo del fin de ese mes
+            base.index = base.index + pd.offsets.MonthEnd(0)
+            enc = base.reindex(idx.union(base.index)).ffill().reindex(idx)
+            ult = base.index.max()
+            flujo = g("var_res_encajes").sort_index()
+            flujo = flujo[flujo.index > ult].cumsum()
+            if not flujo.empty:
+                extra = flujo.reindex(idx.union(flujo.index)).ffill().reindex(idx).fillna(0)
+                enc = enc + extra.where(idx > ult, 0)
+            enc = enc.fillna(0)
         cny = g("usdcny")
         swap = pd.Series(0.0, index=idx)
         if not cny.empty:
