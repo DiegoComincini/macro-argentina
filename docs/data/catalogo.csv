@@ -6,8 +6,8 @@ tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-17,1746.3,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-14,49734.0,ok,False
 riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-16,877.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.7951,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.16,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,456.8161,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.1,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-15,25.125,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-15,24.72,ok,False
@@ -59,15 +59,15 @@ gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión fin
 al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-16,85130.0,ok,False
 prest_hipotecarios,Préstamos hipotecarios al sector privado,millones de $,D,Inversión financiera,BCRA,Stock de créditos hipotecarios. Su crecimiento real indica vuelta del crédito de largo plazo.,2026-12-11,10271718.0,ok,False
 var_res_encajes,Variación de reservas por efectivo mínimo (encajes),millones de USD,D,Reservas,BCRA,Cambio diario de los encajes en dólares que los bancos depositan en el BCRA.,2026-12-11,208.7915,ok,False
-usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-17,6.7117,ok,False
+usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-17,6.6982,ok,False
 banda_piso,Piso de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el piso, el BCRA compra dólares. Valores de 2025 calculados con la regla de -1% mensual.",2026-12-17,689.97,ok,False
 banda_techo,Techo de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el techo, el BCRA vende dólares. Valores de 2025 calculados con la regla de +1% mensual.",2026-12-17,2013.0,ok,False
 compras_bcra,Compras de divisas del BCRA,millones de USD,D,Programa,BCRA (variación de reservas por compra de divisas),Dólares que el BCRA compra en el mercado de cambios. En la vista mensual se muestra el total del mes.,2026-12-11,0.0,ok,False
-oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-17,3692.6001,ok,False
+oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-17,3691.5,ok,False
 nedd_brutas,"Reservas brutas (planilla NEDD, fin de mes)",millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,48565.45,ok,False
 nedd_oro_oz,Oro en las reservas,millones de onzas troy,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,1.98,ok,False
 nedd_am_1m,Pasivos en moneda extranjera del BCRA a menos de 1 mes (encajes y depósitos),millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",Sobre todo encajes: dólares de los ahorristas que los bancos depositan en el BCRA.,2026-10-31,15859.35,ok,False
-nedd_am_1a3m,Pagos en moneda extranjera del BCRA de 1 a 3 meses,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,-0.0,ok,False
+nedd_am_1a3m,Pagos en moneda extranjera del BCRA de 1 a 3 meses,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,0.0,ok,False
 nedd_am_3a12m,Pagos en moneda extranjera del BCRA de 3 a 12 meses,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS","Préstamos y títulos del BCRA en dólares (por ejemplo, BOPREAL) que vencen en el próximo año.",2026-10-31,4221.53,ok,False
 nedd_am_forwards,Posición vendida a término del BCRA (swaps de monedas),millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",Tramo a término de los swaps de monedas: hoy es casi todo el swap con China.,2026-10-31,19535.65,ok,False
 nedd_am_repos,Repos del BCRA que vencen en los próximos 12 meses,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,2522.27,ok,False
@@ -76,7 +76,7 @@ nedd_gc_1a3m,Vencimientos de deuda en moneda extranjera del Gobierno: de 1 a 3 m
 nedd_gc_3a12m,Vencimientos de deuda en moneda extranjera del Gobierno: de 3 a 12 meses,millones de USD,M,Deuda,"BCRA, planilla NEDD/SDDS",Capital más intereses.,2026-10-31,19087.86,ok,False
 nedd_gc_capital,"Vencimientos de capital en moneda extranjera del Gobierno, próximos 12 meses",millones de USD,M,Deuda,"BCRA, planilla NEDD/SDDS",,2026-10-31,16504.89,ok,False
 nedd_gc_intereses,"Intereses en moneda extranjera del Gobierno, próximos 12 meses",millones de USD,M,Deuda,"BCRA, planilla NEDD/SDDS",,2026-10-31,9743.89,ok,False
-nedd_fut_cortas,Futuros de dólar del BCRA: posición vendida,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS","Contratos de dólar futuro que se liquidan en pesos (sección IV de la planilla). No cambian las reservas, pero si el dólar sube el BCRA pierde pesos.",2026-10-31,-0.0,ok,False
+nedd_fut_cortas,Futuros de dólar del BCRA: posición vendida,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS","Contratos de dólar futuro que se liquidan en pesos (sección IV de la planilla). No cambian las reservas, pero si el dólar sube el BCRA pierde pesos.",2026-10-31,0.0,ok,False
 nedd_fut_largas,Futuros de dólar del BCRA: posición comprada,millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,0.0,ok,False
 brecha_blue,Brecha dólar blue vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,4.8987,ok,True
 brecha_mep,Brecha dólar MEP vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,2.0356,ok,True
@@ -90,15 +90,16 @@ gd30_usd,GD30 en dólares (precio en pesos / CCL),USD por 100 VN,D,Inversión fi
 al30_usd,AL30 en dólares (precio en pesos / MEP),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-16,51.4816,ok,True
 encajes_usd,Encajes en dólares (estimados),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,17861.5893,ok,True
 swap_china_usd,Swap con China valuado en dólares,millones de USD,D,Reservas,Cálculo propio,,2026-12-14,19466.6144,ok,True
-otros_pasivos_usd,Otros pasivos de corto plazo (repos),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,2541.3302,ok,True
-reservas_netas,Reservas netas (estimación propia),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,9864.466,ok,True
+repos_usd,Repos y otros pagos del BCRA a 12 meses,millones de USD,D,Reservas,Cálculo propio,,2026-12-14,2522.27,ok,True
+otros_pasivos_usd,Otros swaps del BCRA (además del de China),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,0.0,ok,True
+reservas_netas,Reservas netas (estimación propia),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,9883.5263,ok,True
 banda_dist_techo,Distancia del dólar mayorista al techo de la banda,%,D,Programa,Cálculo propio,Cuánto puede subir el mayorista hasta que el BCRA tenga que vender.,2026-12-16,24.1248,ok,True
 banda_dist_piso,Distancia del dólar mayorista al piso de la banda,%,D,Programa,Cálculo propio,,2026-12-16,134.7112,ok,True
 compras_bcra_acum,Compras del BCRA acumuladas en el año,millones de USD,D,Programa,Cálculo propio,,2026-12-11,16689.8174,ok,True
 desembolsos_fmi_acum,Desembolsos del FMI acumulados (acuerdo de 2025),millones de USD,D,Reservas,Cálculo propio,,2026-12-14,15000.0,ok,True
-rin_fmi,Reservas netas criterio FMI (aproximación),millones de USD,D,Reservas,Cálculo propio,Reservas netas propias menos los desembolsos del acuerdo de 2025 con el FMI.,2026-12-14,-5135.534,ok,True
-rin_fmi_prog,"Reservas netas criterio FMI, a precio del oro del programa",millones de USD,D,Reservas,Cálculo propio,"Como la anterior, pero con el oro valuado al precio del 31/12/2025, como mide el FMI.",2026-12-14,-3845.564,ok,True
-rin_fmi_var,Variación de las RIN criterio FMI desde el 31/12/2025,millones de USD,D,Programa,Cálculo propio,Seguimiento propio de la meta de reservas del acuerdo (sin los ajustadores del programa).,2026-12-14,10677.9538,ok,True
+rin_fmi,Reservas netas criterio FMI (aproximación),millones de USD,D,Reservas,Cálculo propio,Reservas netas propias menos los desembolsos del acuerdo de 2025 con el FMI.,2026-12-14,-2594.2037,ok,True
+rin_fmi_prog,"Reservas netas criterio FMI, a precio del oro del programa",millones de USD,D,Reservas,Cálculo propio,"Como la anterior, pero con el oro valuado al precio del 31/12/2025, como mide el FMI.",2026-12-14,-1304.2337,ok,True
+rin_fmi_var,Variación de las RIN criterio FMI desde el 31/12/2025,millones de USD,D,Programa,Cálculo propio,Seguimiento propio de la meta de reservas del acuerdo (sin los ajustadores del programa).,2026-12-14,6215.1678,ok,True
 meta_rin,Meta de RIN del acuerdo con el FMI para diciembre,millones de USD,D,Programa,Cálculo propio,,2026-12-14,8000.0,ok,True
 ipc_mensual,Inflación mensual (IPC),% m/m,M,Precios,Cálculo propio,,2026-11-01,1.5,ok,True
 ipc_interanual,Inflación interanual (IPC),% i.a.,M,Precios,Cálculo propio,,2026-11-01,31.8692,ok,True
@@ -156,7 +157,7 @@ impo_sa,Importaciones desestacionalizadas,millones de USD,M,Externo,Cálculo pro
 saldo_sa,Saldo comercial desestacionalizado,millones de USD,M,Externo,Cálculo propio,"Exportaciones menos importaciones, ambas desestacionalizadas.",2026-09-01,3087.7221,ok,True
 primario_acum_anio,Resultado primario acumulado en el año,billones de $,M,Fiscal,Cálculo propio,Suma de enero al mes indicado (IMIG). Se compara con la meta fiscal del acuerdo con el FMI.,2026-09-01,13.7053,ok,True
 futuros_neta,Posición neta del BCRA en futuros de dólar,millones de USD,M,Reservas,Cálculo propio,Negativo = posición vendida: el BCRA se compromete a entregar el equivalente en pesos de esos dólares.,2026-10-01,0.0,ok,True
-rin_fmi_con_futuros,RIN criterio FMI ajustadas por futuros,millones de USD,M,Reservas,Cálculo propio,Reservas netas criterio FMI de fin de mes más la posición neta en futuros (resta la posición vendida).,2026-10-01,-3057.9798,ok,True
+rin_fmi_con_futuros,RIN criterio FMI ajustadas por futuros,millones de USD,M,Reservas,Cálculo propio,Reservas netas criterio FMI de fin de mes más la posición neta en futuros (resta la posición vendida).,2026-10-01,-1810.9398,ok,True
 venc_gc_12m,"Vencimientos de deuda en moneda extranjera del Gobierno, próximos 12 meses",millones de USD,M,Deuda,Cálculo propio,"Capital más intereses, según la planilla de liquidez del BCRA de cada fin de mes.",2026-10-01,26248.78,ok,True
 venc_bcra_12m,"Pagos en moneda extranjera del BCRA, próximos 12 meses",millones de USD,M,Deuda,Cálculo propio,"Repos, BOPREAL y préstamos que vencen en el año; no incluye encajes ni el swap con China.",2026-10-01,6743.8,ok,True
-cobertura_venc,Reservas netas / vencimientos del Gobierno a 12 meses,veces,M,Deuda,Cálculo propio,Mayor a 1: las reservas netas alcanzan para pagar los vencimientos en dólares del próximo año.,2026-10-01,0.455,ok,True
+cobertura_venc,Reservas netas / vencimientos del Gobierno a 12 meses,veces,M,Deuda,Cálculo propio,Mayor a 1: las reservas netas alcanzan para pagar los vencimientos en dólares del próximo año.,2026-10-01,0.4064,ok,True
