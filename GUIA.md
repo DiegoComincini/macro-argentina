@@ -50,7 +50,7 @@ Lectura cruzada: si el dólar sube más rápido que la inflación, el tipo de ca
 
 ### Reservas netas (estimación propia)
 **Criterio:** Reservas netas = Reservas brutas − Encajes en dólares − Swap con China − Otros pasivos de corto plazo en moneda extranjera.
-- **Encajes:** dólares de los ahorristas que los bancos depositan en el BCRA. Cuentan en las brutas pero no son del BCRA. Como el BCRA no publica el stock en su API, se estiman como el 40% de los depósitos en dólares totales (supuesto ajustable) y se actualizan a diario con la “variación de reservas por efectivo mínimo”.
+- **Encajes:** dólares de los ahorristas que los bancos depositan en el BCRA. Cuentan en las brutas pero no son del BCRA. Como el BCRA no publica el stock en su API, se estiman como el 40% de los depósitos privados en dólares (supuesto ajustable) y se actualizan a diario con la “variación de reservas por efectivo mínimo”.
 - **Swap con China:** 130.000 millones de yuanes valuados al tipo de cambio del día; se descuenta completo porque no es de libre disponibilidad.
 - **Otros pasivos de corto plazo:** repos del BCRA con bancos internacionales (ene-2025 por USD 1.000 M y jun-2025 por USD 2.000 M). La lista está en `scripts/reservas_netas.py` y hay que actualizarla cuando haya nuevos repos o swaps.
 - **No se restan** los préstamos del FMI ni los BOPREAL (vencen a más de un año). El criterio del FMI sí descuenta sus préstamos, por eso da un número menor.

@@ -162,7 +162,8 @@ def src_fci(_=None) -> pd.Series:
         if not isinstance(lista, list) or len(lista) < 80:  # día con datos incompletos
             return None
         pesos = [x for x in lista if not any(w in x["fondo"].lower() for w in ("dólar", "dolar", "usd", "u$s"))]
-        vals = [x.get("patrimonio") or 0 for x in pesos]
+        # se descartan valores imposibles (errores de carga de más de $8 billones en un solo fondo)
+        vals = [x.get("patrimonio") or 0 for x in pesos if (x.get("patrimonio") or 0) < 8e12]
         return sum(vals) / 1e6 if vals else None
 
     base = "https://api.argentinadatos.com/v1/finanzas/fci/mercadoDinero"
@@ -426,7 +427,7 @@ def derive_ampliado(data):
     res = g("reservas")
     if not res.empty:
         idx = res.index
-        dep = g("depositos_usd_total").sort_index()
+        dep = g("depositos_usd").sort_index()
         enc = pd.Series(0.0, index=idx)
         if not dep.empty:
             base = (dep * rn.COEF_ENCAJES)
