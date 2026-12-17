@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       busqueda:
-        description: "Texto a buscar en datos.gob.ar (vacío = lista predeterminada)"
+        description: "Texto a buscar en datos.gob.ar; varias búsquedas separadas por ; (vacío = lista predeterminada)"
         required: false
         default: ""
 

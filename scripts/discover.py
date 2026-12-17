@@ -113,7 +113,8 @@ def other():
 
 
 if __name__ == "__main__":
-    for q in (sys.argv[1:] or QUERIES):
+    qs = [x.strip() for a in sys.argv[1:] for x in a.split(";") if x.strip()]
+    for q in (qs or QUERIES):
         search(q)
     print("\n### Candidatos")
     for c in CANDIDATES:
