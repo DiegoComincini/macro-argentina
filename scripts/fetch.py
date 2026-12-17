@@ -200,6 +200,15 @@ def derive(data: dict[str, pd.Series]):
     ipc = data.get("ipc", pd.Series(dtype=float))
     if not ipc.empty:
         ipc = to_month(ipc, "last")
+        # datos.gob.ar suele cargar el IPC días después que el INDEC; el BCRA lo carga el mismo día.
+        # Se extiende el índice con la inflación mensual del BCRA para los meses que falten.
+        bcra_m = to_month(data.get("ipc_bcra", pd.Series(dtype=float)), "last")
+        for mes, v in bcra_m[bcra_m.index > ipc.index.max()].items():
+            if mes == ipc.index.max() + pd.offsets.MonthBegin(1):
+                ipc.loc[mes] = ipc.iloc[-1] * (1 + v / 100)
+                print(f"  IPC {mes.date()} completado con dato del BCRA: {v}%")
+        ipc = ipc.sort_index()
+        data["ipc"] = ipc
         m["ipc_mensual"] = (ipc.pct_change() * 100).dropna()
         m["ipc_interanual"] = (ipc.pct_change(12) * 100).dropna()
 
