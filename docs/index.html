@@ -4,316 +4,420 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Macro Argentina</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23257de0'/><path d='M6 22l6-7 5 4 9-11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <style>
 :root{
   color-scheme:light;
-  --bg:#f6f6f4;--surface-1:#ffffff;--border:#e3e3e0;--grid:#ececea;
-  --text-primary:#191919;--text-secondary:#666666;--accent:#257de0;
+  --bg:#f4f5f7;--surface-1:#ffffff;--surface-2:#f8f9fb;--border:#e4e6ea;--grid:#eef0f3;--zero:#b9bec7;
+  --text-primary:#191919;--text-secondary:#5f6670;--accent:#257de0;
   --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;
-  --good:#008a17;--bad:#c8302f;
+  --good:#008a17;--bad:#c8302f;--tip:#1f2328;
 }
 @media (prefers-color-scheme:dark){
-  :root{color-scheme:dark;--bg:#111111;--surface-1:#191919;--border:#2c2c2c;--grid:#262626;
-  --text-primary:#efefef;--text-secondary:#9c9c9c;--accent:#338ced;
+  :root{color-scheme:dark;--bg:#101113;--surface-1:#191a1d;--surface-2:#1f2024;--border:#2c2e33;--grid:#25272b;--zero:#555a63;
+  --text-primary:#efefef;--text-secondary:#9ca1a9;--accent:#338ced;
   --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;
-  --good:#0aac23;--bad:#eb6263;}
+  --good:#0aac23;--bad:#eb6263;--tip:#2b2d33;}
 }
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text-primary)}
-header{background:var(--surface-1);border-bottom:1px solid var(--border);padding:16px 24px 0;position:sticky;top:0;z-index:5}
-h1{font-size:20px;margin:0 0 2px}
-.sub{color:var(--text-secondary);font-size:12.5px}
-nav{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
-nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent}
+header{background:var(--surface-1);border-bottom:1px solid var(--border);padding:14px 24px 0;position:sticky;top:0;z-index:10}
+h1{font-size:20px;margin:0}
+.sub{color:var(--text-secondary);font-size:12.5px;margin-top:2px}
+nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:thin}
+nav button{white-space:nowrap;border:0;background:none;padding:9px 12px;font:inherit;font-size:13.5px;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent}
+nav button:hover{color:var(--text-primary)}
 nav button.on{color:var(--text-primary);border-color:var(--accent);font-weight:600}
-main{padding:20px 24px;max-width:1500px;margin:0 auto}
-.tab{display:none}.tab.on{display:block}
-.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.controls .lbl{color:var(--text-secondary);font-size:12.5px;margin-right:4px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0}
+.controls .lbl{color:var(--text-secondary);font-size:12px}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface-1)}
-.seg button{border:0;background:none;padding:6px 12px;font:inherit;font-size:13px;color:var(--text-secondary);cursor:pointer}
+.seg button{border:0;background:none;padding:5px 10px;font:inherit;font-size:12.5px;color:var(--text-secondary);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
 .seg button.on{background:var(--accent);color:#fff}
-label.chk{font-size:13px;color:var(--text-secondary);display:flex;gap:6px;align-items:center;margin-left:8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:24px}
-.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
-.kpi .n{font-size:12.5px;color:var(--text-secondary)}
-.kpi .v{font-size:26px;font-weight:650;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.kpi .d{font-size:12px;color:var(--text-secondary)}
+label.chk{font-size:12.5px;color:var(--text-secondary);display:flex;gap:6px;align-items:center}
+main{padding:20px 24px 40px;max-width:1560px;margin:0 auto}
+.intro{color:var(--text-secondary);max-width:900px;margin:0 0 16px;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px 8px;display:flex;flex-direction:column}
+.kpi .n{font-size:12px;color:var(--text-secondary);min-height:32px}
+.kpi .v{font-size:24px;font-weight:650;margin:2px 0 0;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .v small{font-size:12px;font-weight:400;color:var(--text-secondary)}
+.kpi .d{font-size:11.5px;color:var(--text-secondary)}
+.kpi .sp{height:36px;margin-top:6px}
+.chip{display:inline-block;padding:1px 6px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--surface-2)}
 .up{color:var(--bad)}.down{color:var(--good)}.neu{color:var(--text-secondary)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:16px}
-.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px 10px}
-.card h3{font-size:15px;margin:0}
-.card .u{font-size:12px;color:var(--text-secondary)}
-.card .last{font-size:12.5px;margin:6px 0 4px;color:var(--text-secondary)}
-.card .last b{color:var(--text-primary);font-variant-numeric:tabular-nums}
-.card .cv{position:relative;height:260px}
+h2.sec{font-size:13px;margin:22px 0 10px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:16px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px 16px 10px;display:flex;flex-direction:column}
+.card.wide{grid-column:1/-1}
+.card .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card h3{font-size:14.5px;margin:0;line-height:1.3}
+.card .u{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.badge{font-size:10.5px;color:var(--text-secondary);border:1px solid var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.card .big{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:6px}
+.card .big small{font-size:12px;font-weight:400;color:var(--text-secondary);margin:0 6px}
+.card .multi{font-size:12.5px;color:var(--text-secondary);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.card .multi b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.card .cv{position:relative;height:270px;margin-top:8px}
+.card.wide .cv{height:340px}
 .card .desc{font-size:12.5px;color:var(--text-secondary);margin:8px 0 2px}
-.card .tools{display:flex;gap:12px;font-size:12.5px;margin-top:4px}
+.card .tools{display:flex;gap:12px;font-size:12px;margin-top:6px;flex-wrap:wrap}
 .card .tools a,.card .tools button{color:var(--accent);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none}
-.card table{width:100%;font-size:12.5px;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.card table{width:100%;font-size:12px;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
 .card td,.card th{padding:3px 6px;border-bottom:1px solid var(--border);text-align:right}
 .card td:first-child,.card th:first-child{text-align:left}
 .tw{max-height:240px;overflow:auto;display:none}.tw.on{display:block}
-.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-secondary);font-size:13px;text-align:center}
-.cat{width:100%;border-collapse:collapse;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;font-size:13px}
-.cat th,.cat td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-secondary);font-size:13px;text-align:center;background:var(--surface-2);border-radius:10px}
+.box{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13.5px;max-width:1000px}
+.box h3{margin:0 0 6px;font-size:15px}
+.box table{border-collapse:collapse;margin:8px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.box td{padding:3px 18px 3px 0}
+.box td.r{text-align:right}
+.box .eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--surface-2);padding:8px 10px;border-radius:8px;display:block;margin:6px 0}
+.cat{width:100%;border-collapse:collapse;background:var(--surface-1);border:1px solid var(--border);font-size:13px}
+.cat th,.cat td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 .cat th{color:var(--text-secondary);font-weight:600}
 .ok{color:var(--good)}.err{color:var(--bad)}
 .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
 .dl a{display:block;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text-primary);text-decoration:none}
 .dl a span{display:block;color:var(--text-secondary);font-size:12.5px;margin-top:4px}
-.prose{max-width:820px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:8px 24px 16px}
-.prose h2{font-size:17px;margin-top:22px}
-h2.sec{font-size:16px;margin:24px 0 10px}
-@media (max-width:560px){.grid{grid-template-columns:1fr}main{padding:14px}}
+.prose{max-width:860px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:8px 24px 16px}
+.prose h2{font-size:16px;margin-top:20px}
+@media (max-width:620px){.grid{grid-template-columns:1fr}main{padding:14px}header{padding:12px 14px 0}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Dashboard Macro Argentina</h1>
-  <div class="sub" id="upd">Cargando datos…</div>
-  <nav id="nav">
-    <button data-t="resumen" class="on">Resumen</button>
-    <button data-t="diario">Diario</button>
-    <button data-t="mensual">Mensual</button>
-    <button data-t="datos">Datos y descargas</button>
-    <button data-t="guia">Cómo leerlo</button>
-  </nav>
+  <h1>Dashboard Macro Argentina</h1><div class="sub" id="upd">Cargando datos…</div>
+  <nav id="nav"></nav>
+  <div class="controls" id="ctl">
+    <span class="lbl">Vista</span>
+    <div class="seg" id="vista"><button data-v="diario" class="on">Diaria</button><button data-v="mensual">Mensual</button></div>
+    <span class="lbl">Período</span>
+    <div class="seg" id="rango"></div>
+    <label class="chk"><input type="checkbox" id="log"> Escala logarítmica</label>
+  </div>
 </header>
-<main>
-  <section class="tab on" id="resumen">
-    <div class="kpis" id="kpis"></div>
-    <h2 class="sec">Últimos 12 meses</h2>
-    <div class="grid" id="g-resumen"></div>
-  </section>
-  <section class="tab" id="diario">
-    <div class="controls">
-      <span class="lbl">Período</span>
-      <div class="seg" data-scope="diario">
-        <button data-r="30">1M</button><button data-r="90">3M</button><button data-r="180">6M</button>
-        <button data-r="365" class="on">1A</button><button data-r="1825">5A</button><button data-r="0">Todo</button>
-      </div>
-      <label class="chk"><input type="checkbox" data-log="diario"> Escala logarítmica</label>
-    </div>
-    <div class="grid" id="g-diario"></div>
-  </section>
-  <section class="tab" id="mensual">
-    <div class="controls">
-      <span class="lbl">Período</span>
-      <div class="seg" data-scope="mensual">
-        <button data-r="365">1A</button><button data-r="1095" class="on">3A</button><button data-r="1825">5A</button>
-        <button data-r="3650">10A</button><button data-r="0">Todo</button>
-      </div>
-      <label class="chk"><input type="checkbox" data-log="mensual"> Escala logarítmica</label>
-    </div>
-    <div class="grid" id="g-mensual"></div>
-  </section>
-  <section class="tab" id="datos">
-    <div class="dl">
-      <a href="data/diario.csv" download><b>diario.csv</b><span>Todas las series diarias, una columna por variable</span></a>
-      <a href="data/mensual.csv" download><b>mensual.csv</b><span>Series mensuales, promedios mensuales de las diarias y variables calculadas</span></a>
-      <a href="data/catalogo.csv" download><b>catalogo.csv</b><span>Qué es cada columna, unidad, fuente y último dato</span></a>
-    </div>
-    <table class="cat" id="cat"></table>
-  </section>
-  <section class="tab" id="guia">
-    <div class="prose">
-      <h2>Cómo leer este dashboard</h2>
-      <p><b>Resumen</b> muestra el último dato de cada variable clave y su cambio contra el dato anterior. En rojo lo que sube cuando “subir” es malo (inflación, dólar, riesgo país); en verde, cuando baja.</p>
-      <p><b>Diario</b> tiene las variables de mercado que cambian todos los días hábiles: tipos de cambio y brechas, reservas, riesgo país, tasas, agregados monetarios y commodities. Usá los botones de período para hacer zoom y la escala logarítmica cuando mires muchos años (en log, la misma pendiente es la misma tasa de crecimiento).</p>
-      <p><b>Mensual</b> junta las series que salen una vez por mes o menos (inflación, actividad, salarios, fiscal, comercio, empleo) y la versión mensual de las diarias (promedio del mes, o fin de mes en el caso de las reservas).</p>
-      <p>Cada gráfico tiene <b>Ver tabla</b> con los últimos valores y <b>CSV</b> para bajar la serie completa. La guía completa, con la interpretación de cada variable, está en el archivo <a id="guialink" href="#">GUIA.md</a> del repositorio.</p>
-      <h2>Claves para no equivocarse</h2>
-      <p>• Las series en pesos crecen con la inflación: miralas en variación interanual o en términos reales (ya calculados en Mensual).<br>
-      • Pasar el mouse por un gráfico muestra la fecha y el valor exacto.<br>
-      • La fecha del “último dato” importa: el IPC y el EMAE salen con 1 a 2 meses de rezago, la pobreza con un semestre.</p>
-    </div>
-  </section>
-</main>
+<main id="main"></main>
 <script>
+// ======================================================================= configuración
+const SECCIONES = [
+  { id: 'resumen', t: 'Resumen' },
+  { id: 'cambiario', t: 'Cambiario', intro: 'Cotizaciones del dólar, brechas contra el oficial y compra de dólares del sector privado.', charts: [
+    { t: 'Tipos de cambio', u: '$ por USD', s: ['tc_mayorista', 'tc_minorista', 'tc_mep', 'tc_ccl', 'tc_blue'], log: true, wide: true },
+    { t: 'Brecha cambiaria vs. oficial mayorista', u: '%', s: ['brecha_blue', 'brecha_mep', 'brecha_ccl'] },
+    { t: 'Compra neta de dólares del sector privado (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true },
+  ]},
+  { id: 'reservas', t: 'Reservas', special: 'reservas' },
+  { id: 'precios', t: 'Precios', intro: 'Inflación medida por el INDEC y lo que esperan los analistas (REM del BCRA).', charts: [
+    { t: 'Inflación mensual', u: '% m/m', s: ['ipc_mensual'], bar: true },
+    { t: 'Inflación interanual y esperada a 12 meses', u: '%', s: ['ipc_interanual', 'rem_12m'] },
+  ]},
+  { id: 'actividad', t: 'Actividad y empleo', intro: 'Nivel de actividad, mercado laboral, pobreza, ingresos y expectativas de los hogares.', charts: [
+    { t: 'EMAE desestacionalizado', u: 'índice 2004=100', s: ['emae'], area: true },
+    { t: 'EMAE, variación interanual', u: '% i.a.', s: ['emae_interanual'], bar: true, sign: true },
+    { t: 'Salario real', u: 'índice ene-2017=100', s: ['salario_real', 'ripte_real'] },
+    { t: 'Desocupación', u: '% de la PEA', s: ['desempleo'], area: true },
+    { t: 'Pobreza', u: '% de personas', s: ['pobreza'], area: true },
+    { t: 'Confianza del consumidor (UTDT)', u: 'índice', s: ['confianza'], area: true },
+  ]},
+  { id: 'consumo', t: 'Consumo', intro: 'Consumo masivo, crédito a las familias y consumo privado de Cuentas Nacionales. Los patentamientos no están incluidos porque ACARA/SIOMAA no publica una serie con acceso automático.', charts: [
+    { t: 'Ventas en supermercados y mayoristas (precios constantes)', u: '% i.a.', s: ['super_ia', 'mayoristas_ia'] },
+    { t: 'Supermercados, serie desestacionalizada', u: 'índice 2017=100', s: ['super_desest'], area: true },
+    { t: 'Crédito al consumo real (personales + tarjetas)', u: '% i.a. real', s: ['credito_consumo_real_ia'], bar: true, sign: true },
+    { t: 'Crédito al consumo, por tipo', u: 'millones de $', s: ['prest_personales', 'prest_tarjetas'], log: true },
+    { t: 'Consumo privado real (Cuentas Nacionales)', u: '% i.a. real', s: ['consumo_privado_real_ia'], bar: true, sign: true },
+  ]},
+  { id: 'ahorro', t: 'Ahorro', intro: 'Dónde ahorran hogares y empresas: plazos fijos, fondos money market y dólares. La tasa de ahorro nacional de Cuentas Nacionales no está incluida porque su serie en datos.gob.ar está vacía.', charts: [
+    { t: 'Tasa de plazo fijo real', u: '% anual (TEA vs. inflación esperada REM)', s: ['tasa_pf_real'], bar: true, sign: true },
+    { t: 'Tasa de plazo fijo a 30 días', u: '%', s: ['tasa_pf', 'tasa_pf_tea'] },
+    { t: 'Plazos fijos privados en pesos de hoy', u: 'millones de $ constantes', s: ['pf_privado_real'], area: true },
+    { t: 'Plazos fijos privados reales', u: '% i.a. real', s: ['pf_privado_real_ia'], bar: true, sign: true },
+    { t: 'FCI money market en pesos de hoy', u: 'millones de $ constantes', s: ['fci_mm_real'], area: true },
+    { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd'], area: true },
+    { t: 'Compra neta de dólares para atesoramiento (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true },
+  ]},
+  { id: 'invreal', t: 'Inversión real', intro: 'Construcción, industria, maquinaria importada e inversión de Cuentas Nacionales.', charts: [
+    { t: 'ISAC: insumos de la construcción', u: 'índice 2004=100', s: ['isac'], area: true },
+    { t: 'ISAC, variación interanual', u: '% i.a.', s: ['isac_ia'], bar: true, sign: true },
+    { t: 'IPI manufacturero desestacionalizado', u: 'índice 2004=100', s: ['ipi'], area: true },
+    { t: 'IPI manufacturero, variación interanual', u: '% i.a.', s: ['ipi_ia'], bar: true, sign: true },
+    { t: 'Importaciones de bienes de capital', u: 'millones de USD', s: ['impo_bk'], bar: true },
+    { t: 'Importaciones de bienes de capital, variación interanual', u: '% i.a.', s: ['impo_bk_ia'], bar: true, sign: true },
+    { t: 'Inversión (FBCF) real', u: '% i.a. real', s: ['fbcf_real_ia'], bar: true, sign: true },
+  ]},
+  { id: 'invfin', t: 'Inversión financiera', intro: 'Acciones, bonos soberanos, riesgo país y crédito hipotecario.', charts: [
+    { t: 'Acciones argentinas en dólares (ETF ARGT)', u: 'USD por cuotaparte', s: ['argt'], area: true },
+    { t: 'Merval en dólares CCL', u: 'USD', s: ['merval_ccl'], area: true, desc: 'Merval en pesos dividido por el dólar CCL. La fuente del Merval dejó de actualizarse en octubre de 2026.' },
+    { t: 'Merval en pesos', u: 'puntos', s: ['merval'], log: true, area: true },
+    { t: 'Bonos soberanos en dólares', u: 'USD por 100 de valor nominal', s: ['gd30_usd', 'al30_usd'] },
+    { t: 'Riesgo país', u: 'puntos básicos', s: ['riesgo_pais'], area: true },
+    { t: 'Préstamos hipotecarios', u: 'millones de $', s: ['prest_hipotecarios'], log: true, area: true },
+    { t: 'Préstamos hipotecarios reales', u: '% i.a. real', s: ['hipotecarios_real_ia'], bar: true, sign: true },
+  ]},
+  { id: 'dinero', t: 'Dinero y tasas', intro: 'Tasas de interés nominales y reales, agregados monetarios y crédito.', charts: [
+    { t: 'Tasas de interés', u: '% TNA', s: ['tasa_politica', 'badlar', 'tamar', 'caucion'], wide: true },
+    { t: 'Tasas reales ex ante', u: '% anual (vs. inflación esperada REM)', s: ['badlar_real', 'tamar_real', 'tasa_politica_real'] },
+    { t: 'Agregados y crédito, variación interanual', u: '% i.a.', s: ['base_monetaria_ia', 'm2_ia', 'depositos_ia', 'prestamos_ia'] },
+    { t: 'Base monetaria y M2', u: 'millones de $', s: ['base_monetaria', 'm2'], log: true },
+    { t: 'Depósitos y préstamos al sector privado', u: 'millones de $', s: ['depositos', 'prestamos'], log: true },
+  ]},
+  { id: 'fiscal', t: 'Fiscal', intro: 'Resultado del Sector Público Nacional no Financiero y recaudación, en términos reales.', charts: [
+    { t: 'Resultado fiscal en pesos de hoy', u: 'millones de $ constantes', s: ['primario_real', 'financiero_real'], bar: true, wide: true },
+    { t: 'Recaudación real', u: '% i.a. real', s: ['recaudacion_real_ia'], bar: true, sign: true },
+  ]},
+  { id: 'externo', t: 'Sector externo', intro: 'Comercio de bienes y precios de los principales productos.', charts: [
+    { t: 'Comercio exterior', u: 'millones de USD', s: ['exportaciones', 'importaciones', 'saldo_comercial'], wide: true },
+    { t: 'Soja', u: 'USD por tonelada', s: ['soja'], area: true },
+    { t: 'Petróleo Brent', u: 'USD por barril', s: ['petroleo'], area: true },
+  ]},
+  { id: 'datos', t: 'Datos y descargas' },
+  { id: 'guia', t: 'Cómo leerlo' },
+];
+// [clave, sube_es_malo]
+const KPIS = [
+  ['Cambiario y mercados', [['tc_mayorista', true], ['tc_mep', true], ['tc_blue', true], ['brecha_ccl', true], ['riesgo_pais', true], ['argt', false]]],
+  ['Reservas', [['reservas', false], ['reservas_netas', false]]],
+  ['Precios y tasas', [['ipc_mensual', true], ['ipc_interanual', true], ['rem_12m', true], ['tasa_pf_real', false], ['badlar', null]]],
+  ['Actividad, consumo e inversión', [['emae_interanual', false], ['super_ia', false], ['isac_ia', false], ['ipi_ia', false], ['salario_real', false], ['desempleo', true]]],
+];
+const RANGOS = [['1M', 30], ['3M', 91], ['6M', 182], ['1A', 365], ['3A', 1095], ['5A', 1826], ['10A', 3652], ['Todo', 0]];
+
+// ======================================================================= utilidades
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const S = i => css('--s' + i);
+const st = { tab: 'resumen', vista: 'diario', rango: { diario: 365, mensual: 1095 }, log: false };
 let D = null, CAT = {}, charts = [];
-const range = { diario: 365, mensual: 1095 }, logOn = { diario: false, mensual: false };
-
-// ---------- definición de gráficos (clave: series del mismo eje)
-const DIARIO = [
-  { t: 'Tipos de cambio', u: '$ por USD', s: ['tc_mayorista', 'tc_minorista', 'tc_mep', 'tc_ccl', 'tc_blue'], log: true },
-  { t: 'Brecha cambiaria vs. oficial mayorista', u: '%', s: ['brecha_blue', 'brecha_mep', 'brecha_ccl'] },
-  { t: 'Reservas internacionales brutas', u: 'millones de USD', s: ['reservas'] },
-  { t: 'Riesgo país', u: 'puntos básicos', s: ['riesgo_pais'] },
-  { t: 'Tasas de interés', u: '% TNA', s: ['tasa_politica', 'badlar', 'tamar', 'caucion'] },
-  { t: 'Base monetaria y M2', u: 'millones de $', s: ['base_monetaria', 'm2'], log: true },
-  { t: 'Depósitos y préstamos al sector privado', u: 'millones de $', s: ['depositos', 'prestamos'], log: true },
-  { t: 'Soja', u: 'USD por tonelada', s: ['soja'] },
-  { t: 'Petróleo Brent', u: 'USD por barril', s: ['petroleo'] },
-];
-const MENSUAL = [
-  { t: 'Inflación mensual', u: '% m/m', s: ['ipc_mensual'], bar: true },
-  { t: 'Inflación interanual y esperada (REM 12 meses)', u: '%', s: ['ipc_interanual', 'rem_12m'] },
-  { t: 'Actividad: EMAE desestacionalizado', u: 'índice 2004=100', s: ['emae'] },
-  { t: 'Actividad: EMAE variación interanual', u: '% i.a.', s: ['emae_interanual'], bar: true },
-  { t: 'Salario real', u: 'índice ene-2017=100', s: ['salario_real', 'ripte_real'] },
-  { t: 'Tasa de interés real ex ante', u: '% anual', s: ['tasa_politica_real', 'badlar_real', 'tamar_real'] },
-  { t: 'Resultado fiscal (en pesos de hoy)', u: 'millones de $ constantes', s: ['primario_real', 'financiero_real'], bar: true },
-  { t: 'Recaudación real, variación interanual', u: '% i.a. real', s: ['recaudacion_real_ia'], bar: true },
-  { t: 'Comercio exterior', u: 'millones de USD', s: ['exportaciones', 'importaciones', 'saldo_comercial'] },
-  { t: 'Agregados monetarios y crédito, variación interanual', u: '% i.a.', s: ['base_monetaria_ia', 'm2_ia', 'depositos_ia', 'prestamos_ia'] },
-  { t: 'Tipo de cambio, promedio mensual', u: '$ por USD', s: ['tc_mayorista', 'tc_mep', 'tc_ccl', 'tc_blue'], log: true },
-  { t: 'Brecha cambiaria, promedio mensual', u: '%', s: ['brecha_blue', 'brecha_mep', 'brecha_ccl'] },
-  { t: 'Reservas brutas, fin de mes', u: 'millones de USD', s: ['reservas'] },
-  { t: 'Riesgo país, promedio mensual', u: 'puntos básicos', s: ['riesgo_pais'] },
-  { t: 'Desocupación (trimestral)', u: '% de la PEA', s: ['desempleo'] },
-  { t: 'Pobreza (semestral)', u: '% de personas', s: ['pobreza'] },
-  { t: 'Confianza del consumidor (UTDT)', u: 'índice', s: ['confianza'] },
-  { t: 'Soja, promedio mensual', u: 'USD por tonelada', s: ['soja'] },
-  { t: 'Petróleo Brent, promedio mensual', u: 'USD por barril', s: ['petroleo'] },
-];
-const RESUMEN = [
-  { t: 'Inflación mensual', u: '% m/m', s: ['ipc_mensual'], bar: true, f: 'mensual', r: 400 },
-  { t: 'Dólar oficial y brecha', u: '$ por USD', s: ['tc_mayorista', 'tc_mep', 'tc_ccl', 'tc_blue'], f: 'diario', r: 365 },
-  { t: 'Riesgo país', u: 'puntos básicos', s: ['riesgo_pais'], f: 'diario', r: 365 },
-  { t: 'Reservas brutas', u: 'millones de USD', s: ['reservas'], f: 'diario', r: 365 },
-];
-// up: true si una suba es "mala" (se pinta en rojo)
-const KPIS = [
-  ['tc_mayorista', 'diario', true], ['tc_mep', 'diario', true], ['tc_blue', 'diario', true], ['brecha_mep', 'diario', true], ['brecha_ccl', 'diario', true], ['riesgo_pais', 'diario', true],
-  ['reservas', 'diario', false], ['ipc_mensual', 'mensual', true], ['ipc_interanual', 'mensual', true], ['rem_12m', 'mensual', true],
-  ['emae_interanual', 'mensual', false], ['badlar', 'diario', null], ['salario_real', 'mensual', false], ['desempleo', 'mensual', true],
-];
-
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fmt = (v, d) => v == null || isNaN(v) ? '–' : v.toLocaleString('es-AR', { maximumFractionDigits: d ?? (Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : 2) });
+const compact = v => Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M' : Math.abs(v) >= 1e4 ? (v / 1e3).toLocaleString('es-AR', { maximumFractionDigits: 0 }) + ' mil' : fmt(v);
 const fdate = s => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
-const fmonth = s => { const [y, m] = s.split('-'); return ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+m - 1] + '-' + y; };
+const fmonth = s => { const [y, m] = s.split('-'); return MESES[+m - 1] + '-' + y; };
 const nameOf = k => (CAT[k] && CAT[k].nombre) || k;
-
-function series(freq, k) { return (D[freq] && D[freq][k]) || []; }
-function cut(arr, days) {
-  if (!days || !arr.length) return arr;
-  const last = new Date(arr[arr.length - 1][0]); const from = new Date(last - days * 864e5);
-  return arr.filter(p => new Date(p[0]) >= from);
+const unitOf = k => (CAT[k] && CAT[k].unidad) || '';
+const isPct = k => /%/.test(unitOf(k));
+function serie(k, vista) {
+  if (vista === 'diario' && D.diario[k] && D.diario[k].length) return { f: 'diario', a: D.diario[k] };
+  return { f: 'mensual', a: D.mensual[k] || [] };
 }
-function lastCommonEnd(freq, keys) {
-  let m = null; keys.forEach(k => { const a = series(freq, k); if (a.length) { const d = a[a.length - 1][0]; if (!m || d > m) m = d; } }); return m;
+const fFecha = (f, x) => f === 'diario' ? fdate(x) : fmonth(x);
+
+// ======================================================================= estilo de gráficos
+Chart.register({ id: 'crosshair', afterDatasetsDraw(c) {
+  const a = c.tooltip && c.tooltip.getActiveElements(); if (!a || !a.length) return;
+  const x = a[0].element.x, { top, bottom } = c.chartArea, ctx = c.ctx;
+  ctx.save(); ctx.strokeStyle = css('--zero'); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.restore();
+}});
+Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+function gradient(ctx, area, col) {
+  const g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  g.addColorStop(0, col + '55'); g.addColorStop(1, col + '05'); return g;
+}
+function baseOptions(f, days, logY, stacked) {
+  const txt = css('--text-secondary'), grid = css('--grid'), zero = css('--zero');
+  const unit = f === 'mensual' ? (days && days <= 400 ? 'month' : 'year') : (days && days <= 95 ? 'week' : days && days <= 400 ? 'month' : 'year');
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false, normalized: true,
+    interaction: { mode: 'index', axis: 'x', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: css('--tip'), titleColor: '#fff', bodyColor: '#e9eaec', padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true,
+        titleFont: { weight: '600' }, bodyFont: { size: 12 },
+        callbacks: { title: it => it.length ? fFecha(f, it[0].raw.x) : '', label: it => ` ${it.dataset.label}: ${fmt(it.raw.y)}`,
+          labelColor: it => ({ borderColor: it.dataset.borderColor, backgroundColor: it.dataset.borderColor }) } },
+    },
+    scales: {
+      x: { type: 'time', stacked: !!stacked, time: { unit, tooltipFormat: 'dd/MM/yyyy', displayFormats: { day: 'dd/MM', week: 'dd/MM', month: 'MM/yyyy', quarter: 'MM/yyyy', year: 'yyyy' } },
+           grid: { display: false }, border: { color: grid }, ticks: { color: txt, maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { size: 11 } } },
+      y: { type: logY ? 'logarithmic' : 'linear', stacked: !!stacked, border: { display: false },
+           grid: { color: c => c.tick && c.tick.value === 0 ? zero : grid, lineWidth: c => c.tick && c.tick.value === 0 ? 1.5 : 1 },
+           ticks: { color: txt, font: { size: 11 }, maxTicksLimit: 7, callback: v => compact(v) } },
+    },
+  };
 }
 
-function card(container, def, freq, days, useLog) {
-  const el = document.createElement('div'); el.className = 'card';
-  const keys = def.s.filter(k => series(freq, k).length);
-  const lastTxt = keys.map(k => { const a = series(freq, k); const p = a[a.length - 1];
-    return `${def.s.length > 1 ? nameOf(k) + ': ' : ''}<b>${fmt(p[1])}</b> (${freq === 'diario' ? fdate(p[0]) : fmonth(p[0])})`; }).join(' · ');
-  const desc = def.s.length === 1 && CAT[def.s[0]] ? CAT[def.s[0]].descripcion : '';
-  const csvLinks = def.s.filter(k => CAT[k] && !CAT[k].derivada).map(k => `<a href="data/series/${k}.csv" download>CSV ${def.s.length > 1 ? nameOf(k).split(' (')[0] : ''}</a>`).join('');
-  el.innerHTML = `<h3>${def.t}</h3><div class="u">${def.u}</div><div class="last">${lastTxt || 'Sin datos todavía'}</div>
-    <div class="cv">${keys.length ? '<canvas></canvas>' : '<div class="empty">La serie todavía no está disponible.<br>Ver estado en “Datos y descargas”.</div>'}</div>
-    ${desc ? `<div class="desc">${desc}</div>` : ''}
-    <div class="tools">${keys.length ? '<button class="tbl">Ver tabla</button>' : ''}${csvLinks}</div><div class="tw"></div>`;
-  container.appendChild(el);
-  if (!keys.length) return;
-  const end = lastCommonEnd(freq, keys);
-  const datasets = def.s.map((k, i) => {
-    let a = series(freq, k); if (!a.length) return null;
-    if (days) { const from = new Date(new Date(end) - days * 864e5); a = a.filter(p => new Date(p[0]) >= from); }
-    const col = S(i + 1);
-    const isSaldo = k === 'saldo_comercial';
+function datasetsFor(def, vista, days) {
+  const keys = def.s.filter(k => serie(k, vista).a.length);
+  if (!keys.length) return { keys, ds: [], f: 'mensual' };
+  const f = keys.some(k => serie(k, vista).f === 'diario') ? 'diario' : 'mensual';
+  let end = null; keys.forEach(k => { const a = serie(k, vista).a; const e = a[a.length - 1][0]; if (!end || e > end) end = e; });
+  const from = days ? new Date(new Date(end) - days * 864e5) : null;
+  const neg = S(2);
+  const ds = def.s.map((k, i) => {
+    let a = serie(k, vista).a; if (!a.length) return null;
+    if (from) a = a.filter(p => new Date(p[0]) >= from);
+    if (!a.length) return null;
+    const col = S(i + 1), isBar = def.bar || k === 'saldo_comercial', single = def.s.length === 1;
+    const data = a.map(p => ({ x: p[0], y: p[1] }));
+    const fillArea = (def.area && single) || def.stack;
     return {
-      label: nameOf(k), data: a.map(p => ({ x: p[0], y: p[1] })),
-      type: def.bar || isSaldo ? 'bar' : 'line',
-      borderColor: col, backgroundColor: col, borderWidth: def.bar || isSaldo ? 0 : 2, pointRadius: a.length < 40 ? 2.5 : 0, pointHoverRadius: 4,
-      borderRadius: 3, tension: 0, spanGaps: true, order: isSaldo ? 2 : 1, barPercentage: 0.9, categoryPercentage: 0.9,
+      label: nameOf(k), data, type: isBar ? 'bar' : 'line', order: isBar ? 2 : 1,
+      borderColor: col, borderWidth: isBar ? 0 : (def.stack ? 1 : 2), tension: 0, spanGaps: true,
+      backgroundColor: isBar ? (def.sign ? data.map(p => p.y < 0 ? neg : col) : col)
+        : fillArea ? (c => c.chart.chartArea ? (def.stack ? col + 'bb' : gradient(c.chart.ctx, c.chart.chartArea, col)) : col + '22') : col,
+      fill: def.stack ? (i === 0 ? 'origin' : '-1') : (fillArea ? 'origin' : false),
+      pointRadius: c => !isBar && !def.stack && c.dataIndex === data.length - 1 ? 3.5 : (data.length < 30 && !isBar ? 2.5 : 0),
+      pointBackgroundColor: col, pointBorderColor: css('--surface-1'), pointBorderWidth: 1.5, pointHoverRadius: 4.5,
+      borderRadius: isBar ? 3 : 0, barPercentage: 0.88, categoryPercentage: 0.9, maxBarThickness: 28,
     };
   }).filter(Boolean);
-  const canLog = useLog && def.log && datasets.every(ds => ds.data.every(p => p.y > 0));
-  const grid = css('--grid'), txt = css('--text-secondary');
-  const unitDay = days && days <= 180 && freq === 'diario';
-  const c = new Chart(el.querySelector('canvas'), {
-    type: 'line', data: { datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: false, parsing: true, normalized: true,
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
-      plugins: {
-        legend: { display: datasets.length > 1, position: 'top', align: 'start', labels: { boxWidth: 10, boxHeight: 10, color: txt, font: { size: 11.5 } } },
-        tooltip: { callbacks: {
-          title: it => it.length ? (freq === 'diario' ? fdate(it[0].raw.x) : fmonth(it[0].raw.x)) : '',
-          label: it => `${it.dataset.label}: ${fmt(it.raw.y)}` } },
-      },
-      scales: {
-        x: { type: 'time', time: { unit: freq === 'mensual' || !unitDay ? (days && days <= 400 ? 'month' : 'year') : 'week', tooltipFormat: 'dd/MM/yyyy', displayFormats: { day: 'dd/MM', week: 'dd/MM', month: 'MM/yyyy', quarter: 'MM/yyyy', year: 'yyyy' } },
-             grid: { display: false }, ticks: { color: txt, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
-        y: { type: canLog ? 'logarithmic' : 'linear', grid: { color: grid }, ticks: { color: txt, callback: v => fmt(v) }, border: { display: false } },
-      },
-    },
-  });
-  charts.push(c);
+  return { keys, ds, f };
+}
+
+function deltaChip(k, a, badUp) {
+  if (a.length < 2) return '';
+  const v = a[a.length - 1][1], p = a[a.length - 2][1];
+  const pct = isPct(k), delta = pct ? v - p : (v / p - 1) * 100;
+  if (!isFinite(delta)) return '';
+  let cls = 'neu'; if (badUp != null && Math.abs(delta) > 1e-9) cls = (delta > 0) === badUp ? 'up' : 'down';
+  return `<span class="chip ${cls}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${fmt(Math.abs(delta), 2)}${pct ? ' pp' : '%'}</span>`;
+}
+
+function card(container, def, vista, days, logOn) {
+  const el = document.createElement('div'); el.className = 'card' + (def.wide ? ' wide' : '');
+  const { keys, ds, f } = datasetsFor(def, vista, days);
+  const fq = keys.length ? (f === 'diario' ? 'Diaria' : ({ Q: 'Trimestral', S: 'Semestral' }[(CAT[keys[0]] || {}).frecuencia] || 'Mensual')) : '';
+  let head = '';
+  if (keys.length === 1 && def.s.length === 1) {
+    const a = serie(keys[0], vista).a, p = a[a.length - 1];
+    head = `<div class="big">${fmt(p[1])}<small>${fFecha(f, p[0])}</small>${deltaChip(keys[0], a, null)}</div>`;
+  } else if (keys.length) {
+    head = '<div class="multi">' + def.s.map((k, i) => { const a = serie(k, vista).a; if (!a.length) return '';
+      const p = a[a.length - 1]; return `<span><i class="dot" style="background:${S(i + 1)}"></i>${nameOf(k)}: <b>${fmt(p[1])}</b> (${fFecha(serie(k, vista).f, p[0])})</span>`; }).join('') + '</div>';
+  }
+  const desc = def.desc || (def.s.length === 1 && CAT[def.s[0]] ? CAT[def.s[0]].descripcion : '');
+  const csv = def.s.filter(k => CAT[k] && !CAT[k].derivada && keys.includes(k)).map(k => `<a href="data/series/${k}.csv" download>CSV${def.s.length > 1 ? ' ' + nameOf(k).split(' (')[0] : ''}</a>`).join('');
+  el.innerHTML = `<div class="hd"><div><h3>${def.t}</h3><div class="u">${def.u}</div></div>${fq ? `<span class="badge">${fq}</span>` : ''}</div>${head}
+    <div class="cv">${ds.length ? '<canvas></canvas>' : '<div class="empty">Serie todavía no disponible.<br>Ver estado en “Datos y descargas”.</div>'}</div>
+    ${desc ? `<div class="desc">${desc}</div>` : ''}
+    <div class="tools">${ds.length ? '<button class="tbl">Ver tabla</button>' : ''}${csv}</div><div class="tw"></div>`;
+  container.appendChild(el);
+  if (!ds.length) return;
+  const canLog = logOn && def.log && ds.every(d => d.data.every(p => p.y > 0));
+  charts.push(new Chart(el.querySelector('canvas'), { type: 'line', data: { datasets: ds }, options: baseOptions(f, days, canLog, def.stack) }));
   const tw = el.querySelector('.tw');
   el.querySelector('.tbl').onclick = e => {
     if (!tw.innerHTML) {
-      const rows = {}; datasets.forEach((ds, i) => ds.data.forEach(p => { (rows[p.x] ??= [])[i] = p.y; }));
+      const rows = {}; ds.forEach((d, i) => d.data.forEach(p => { (rows[p.x] ??= [])[i] = p.y; }));
       const dates = Object.keys(rows).sort().reverse().slice(0, 60);
-      tw.innerHTML = `<table><tr><th>Fecha</th>${datasets.map(d => `<th>${d.label}</th>`).join('')}</tr>` +
-        dates.map(d => `<tr><td>${freq === 'diario' ? fdate(d) : fmonth(d)}</td>${datasets.map((_, i) => `<td>${fmt(rows[d][i])}</td>`).join('')}</tr>`).join('') + '</table>';
+      tw.innerHTML = `<table><tr><th>Fecha</th>${ds.map(d => `<th>${d.label}</th>`).join('')}</tr>` +
+        dates.map(d => `<tr><td>${fFecha(f, d)}</td>${ds.map((_, i) => `<td>${fmt(rows[d][i])}</td>`).join('')}</tr>`).join('') + '</table>';
     }
     tw.classList.toggle('on'); e.target.textContent = tw.classList.contains('on') ? 'Ocultar tabla' : 'Ver tabla';
   };
 }
 
-function render(scope) {
-  charts.filter(c => c.canvas.closest('#g-' + scope)).forEach(c => c.destroy());
-  charts = charts.filter(c => !c.canvas.closest('#g-' + scope) && c.canvas.isConnected);
-  const g = document.getElementById('g-' + scope); g.innerHTML = '';
-  if (scope === 'resumen') RESUMEN.forEach(d => card(g, d, d.f, d.r, false));
-  else (scope === 'diario' ? DIARIO : MENSUAL).forEach(d => card(g, d, scope, range[scope], logOn[scope]));
+function sparkline(canvas, a, col) {
+  const n = a.length > 400 ? 260 : 24;
+  const pts = a.slice(-n).map(p => ({ x: p[0], y: p[1] }));
+  charts.push(new Chart(canvas, { type: 'line', data: { datasets: [{ data: pts, borderColor: col, borderWidth: 1.6, pointRadius: 0, tension: 0, fill: 'origin',
+    backgroundColor: c => c.chart.chartArea ? gradient(c.chart.ctx, c.chart.chartArea, col) : col + '22' }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, events: [], plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { type: 'time', display: false }, y: { display: false, grace: '5%' } } } }));
 }
 
-function kpis() {
-  const box = document.getElementById('kpis');
-  box.innerHTML = KPIS.map(([k, f, badUp]) => {
-    const a = series(f, k); if (!a.length) return '';
-    const [d, v] = a[a.length - 1], prev = a.length > 1 ? a[a.length - 2][1] : null;
-    const pct = ['%', '% m/m', '% i.a.', '% TNA', '% PEA'].includes((CAT[k] || {}).unidad) || k.startsWith('brecha') || k.startsWith('ipc') || k === 'emae_interanual';
-    let chg = '', cls = 'neu';
-    if (prev != null) {
-      const delta = pct ? v - prev : (v / prev - 1) * 100;
-      if (badUp !== null && Math.abs(delta) > 1e-9) cls = (delta > 0) === badUp ? 'up' : 'down';
-      chg = `<span class="${cls}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${fmt(Math.abs(delta), 2)}${pct ? ' pp' : '%'}</span> vs. dato anterior`;
-    }
-    const u = (CAT[k] || {}).unidad || '';
-    return `<div class="kpi"><div class="n">${nameOf(k)}</div><div class="v">${fmt(v)}<span style="font-size:13px;font-weight:400;color:var(--text-secondary)"> ${u.length < 14 ? u : ''}</span></div>
-      <div class="d">${chg}</div><div class="d">${f === 'diario' ? fdate(d) : fmonth(d)}</div></div>`;
-  }).join('');
+// ======================================================================= secciones
+function renderResumen(m) {
+  m.innerHTML = '<p class="intro">Último dato de las variables clave, su cambio contra el dato anterior y la tendencia reciente (último año en las diarias, últimos 24 meses en las mensuales). Rojo: se movió en la dirección desfavorable; verde: en la favorable.</p>';
+  KPIS.forEach(([titulo, list]) => {
+    const h = document.createElement('h2'); h.className = 'sec'; h.textContent = titulo; m.appendChild(h);
+    const box = document.createElement('div'); box.className = 'kpis'; m.appendChild(box);
+    list.forEach(([k, badUp]) => {
+      const { f, a } = serie(k, 'diario'); if (!a.length) return;
+      const [d, v] = a[a.length - 1], u = unitOf(k);
+      const el = document.createElement('div'); el.className = 'kpi';
+      el.innerHTML = `<div class="n">${nameOf(k)}</div><div class="v">${fmt(v)} <small>${u.length < 18 ? u : ''}</small></div>
+        <div class="d">${deltaChip(k, a, badUp)} vs. dato anterior · ${fFecha(f, d)}</div><div class="sp"><canvas></canvas></div>`;
+      box.appendChild(el); sparkline(el.querySelector('canvas'), a, S(1));
+    });
+  });
 }
 
-function catalog() {
-  const freqTxt = { D: 'Diaria', M: 'Mensual', Q: 'Trimestral', S: 'Semestral' };
-  document.getElementById('cat').innerHTML = '<tr><th>Variable (columna)</th><th>Unidad</th><th>Frecuencia</th><th>Fuente</th><th>Último dato</th><th>Estado</th></tr>' +
-    D.catalogo.map(c => `<tr><td>${c.nombre}<br><span class="u" style="color:var(--text-secondary)">${c.clave}</span></td><td>${c.unidad}</td><td>${freqTxt[c.frecuencia] || c.frecuencia}</td>
+function renderReservas(m) {
+  const last = k => { const a = D.diario[k] || []; return a.length ? a[a.length - 1] : [null, null]; };
+  const [fd, rb] = last('reservas'), [, rn] = last('reservas_netas'), [, enc] = last('encajes_usd'), [, sw] = last('swap_china_usd'), [, ot] = last('otros_pasivos_usd');
+  const pas = (D.pasivos || []).map(p => `<li>${p[0]}: USD ${fmt(p[3])} M desde ${fdate(p[1])}${p[2] ? ' hasta ' + fdate(p[2]) : ''}</li>`).join('');
+  m.innerHTML = `<p class="intro">Las reservas brutas son todos los activos externos del BCRA. Las netas descuentan lo que no es del BCRA o tiene que devolver en el corto plazo: miden la capacidad real de intervenir en el mercado de cambios.</p>
+  <div class="box"><h3>Criterio de cálculo de las reservas netas</h3>
+    <span class="eq">Reservas netas = Reservas brutas − Encajes en dólares − Swap con China − Otros pasivos de corto plazo en moneda extranjera</span>
+    <table>
+      <tr><td>Reservas brutas (${fd ? fdate(fd) : ''})</td><td class="r"><b>${fmt(rb)}</b></td></tr>
+      <tr><td>− Encajes en dólares de los bancos (estimados)</td><td class="r">${fmt(enc)}</td></tr>
+      <tr><td>− Swap con China (130.000 M de yuanes al tipo de cambio del día)</td><td class="r">${fmt(sw)}</td></tr>
+      <tr><td>− Otros pasivos de corto plazo</td><td class="r">${fmt(ot)}</td></tr>
+      <tr><td><b>= Reservas netas</b></td><td class="r"><b>${fmt(rn)}</b></td></tr>
+    </table>
+    <div style="color:var(--text-secondary)">En millones de USD.
+    <p style="margin:6px 0"><b>Encajes:</b> son dólares de los ahorristas que los bancos depositan en el BCRA; cuentan en las brutas pero no son del BCRA. Se reconstruyen sumando la “variación de reservas por efectivo mínimo” que el BCRA publica a diario desde 2003.</p>
+    <p style="margin:6px 0"><b>Swap con China:</b> se descuenta completo porque no es de libre disponibilidad.</p>
+    <p style="margin:6px 0"><b>Otros pasivos de corto plazo</b> cargados:</p><ul style="margin:4px 0">${pas || '<li>ninguno</li>'}</ul>
+    <p style="margin:6px 0">No se restan los préstamos del FMI ni los BOPREAL, porque vencen a más de un año. El criterio del FMI sí descuenta sus préstamos, así que da un número más bajo. Es una estimación propia, no un dato oficial: los supuestos están en <code>scripts/reservas_netas.py</code> y conviene revisarlos cuando hay nuevos repos o swaps.</p></div></div>`;
+  const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
+  const r = st.rango[st.vista];
+  card(g, { t: 'Reservas brutas y netas', u: 'millones de USD', s: ['reservas', 'reservas_netas'], wide: true }, st.vista, r, st.log);
+  card(g, { t: 'De las brutas a las netas', u: 'millones de USD (capas apiladas)', s: ['reservas_netas', 'encajes_usd', 'swap_china_usd', 'otros_pasivos_usd'], stack: true, wide: true,
+    desc: 'Las cuatro capas suman las reservas brutas. Cuando las netas son negativas, la capa azul queda por debajo de cero.' }, st.vista, r, st.log);
+  card(g, { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd'], area: true }, st.vista, r, st.log);
+  card(g, { t: 'Compra neta de dólares del sector privado (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true }, st.vista, r, st.log);
+}
+
+function renderDatos(m) {
+  const fq = { D: 'Diaria', M: 'Mensual', Q: 'Trimestral', S: 'Semestral' };
+  m.innerHTML = `<div class="dl">
+    <a href="data/diario.csv" download><b>diario.csv</b><span>Todas las series diarias, una columna por variable</span></a>
+    <a href="data/mensual.csv" download><b>mensual.csv</b><span>Todo en frecuencia mensual, con las variables calculadas</span></a>
+    <a href="data/catalogo.csv" download><b>catalogo.csv</b><span>Qué es cada columna, unidad, fuente y último dato</span></a></div>
+    <table class="cat"><tr><th>Variable (columna)</th><th>Grupo</th><th>Unidad</th><th>Frecuencia</th><th>Fuente</th><th>Último dato</th><th>Estado</th></tr>` +
+    D.catalogo.map(c => `<tr><td>${c.nombre}<br><span style="color:var(--text-secondary);font-size:12px">${c.clave}</span></td><td>${c.grupo}</td><td>${c.unidad}</td><td>${fq[c.frecuencia] || c.frecuencia}</td>
     <td>${c.fuente}</td><td>${c.ultima_fecha ? fdate(c.ultima_fecha) + '<br>' + fmt(c.ultimo_valor) : '–'}</td>
-    <td class="${c.estado === 'ok' ? 'ok' : 'err'}">${c.estado === 'ok' ? 'Actualizada' : 'Sin actualizar en la última corrida'}</td></tr>`).join('');
+    <td class="${c.estado === 'ok' ? 'ok' : 'err'}">${c.estado === 'ok' ? 'Actualizada' : 'Sin actualizar en la última corrida'}</td></tr>`).join('') + '</table>';
 }
 
-document.getElementById('nav').onclick = e => {
-  const t = e.target.dataset.t; if (!t) return;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === t));
-  if (D && ['diario', 'mensual'].includes(t) && !document.getElementById('g-' + t).children.length) render(t);
-};
-document.querySelectorAll('.seg').forEach(seg => seg.onclick = e => {
-  const r = e.target.dataset.r; if (r == null) return;
-  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target));
-  range[seg.dataset.scope] = +r; render(seg.dataset.scope);
-});
-document.querySelectorAll('[data-log]').forEach(cb => cb.onchange = () => { logOn[cb.dataset.log] = cb.checked; render(cb.dataset.log); });
+function renderGuia(m) {
+  const mm = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const link = mm ? `https://github.com/${mm[1]}/${location.pathname.split('/')[1]}/blob/main/GUIA.md` : 'GUIA.md';
+  m.innerHTML = `<div class="prose"><h2>Cómo usar el dashboard</h2>
+  <p><b>Secciones:</b> cada pestaña junta un tema: cambiario, reservas, precios, actividad, consumo, ahorro, inversión real, inversión financiera, dinero y tasas, fiscal y sector externo.</p>
+  <p><b>Vista diaria o mensual:</b> en la diaria, las variables de mercado se ven día a día. En la mensual se ven como promedio del mes (o fin de mes en los stocks, como reservas o depósitos). Las series mensuales, trimestrales y semestrales se ven igual en las dos vistas: la etiqueta arriba a la derecha de cada gráfico indica la frecuencia.</p>
+  <p><b>Período y escala logarítmica:</b> los botones recortan todos los gráficos de la sección. La escala log sirve para series en pesos de muchos años: misma pendiente = misma tasa de crecimiento.</p>
+  <p><b>En cada gráfico:</b> pasá el mouse para ver la fecha y todos los valores. <b>Ver tabla</b> muestra los últimos datos y <b>CSV</b> baja la serie completa. En las barras de variaciones, azul es positivo y naranja negativo.</p>
+  <p>La guía completa, con la interpretación de cada variable y notas para modelos econométricos, está en <a href="${link}">GUIA.md</a>.</p></div>`;
+}
 
-const m = location.hostname.match(/^([^.]+)\.github\.io$/);
-if (m) document.getElementById('guialink').href = `https://github.com/${m[1]}/${location.pathname.split('/')[1]}/blob/main/GUIA.md`;
+function renderTab() {
+  charts.forEach(c => c.destroy()); charts = [];
+  const sec = SECCIONES.find(s => s.id === st.tab), m = document.getElementById('main'); m.innerHTML = '';
+  document.getElementById('ctl').style.display = ['resumen', 'datos', 'guia'].includes(st.tab) ? 'none' : 'flex';
+  document.querySelectorAll('#rango button').forEach(b => b.classList.toggle('on', +b.dataset.d === st.rango[st.vista]));
+  if (st.tab === 'resumen') return renderResumen(m);
+  if (st.tab === 'datos') return renderDatos(m);
+  if (st.tab === 'guia') return renderGuia(m);
+  if (sec.special === 'reservas') return renderReservas(m);
+  m.innerHTML = `<p class="intro">${sec.intro || ''}</p>`;
+  const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
+  sec.charts.forEach(def => card(g, def, st.vista, st.rango[st.vista], st.log));
+}
+
+// ======================================================================= controles
+const mark = () => document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
+document.getElementById('nav').innerHTML = SECCIONES.map(s => `<button data-t="${s.id}">${s.t}</button>`).join('');
+document.getElementById('rango').innerHTML = RANGOS.map(([t, d]) => `<button data-d="${d}">${t}</button>`).join('');
+document.getElementById('nav').onclick = e => { const t = e.target.dataset.t; if (!t || !D) return; st.tab = t; history.replaceState(null, '', '#' + t); mark(); renderTab(); window.scrollTo(0, 0); };
+document.getElementById('vista').onclick = e => { const v = e.target.dataset.v; if (!v) return; st.vista = v;
+  document.querySelectorAll('#vista button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); renderTab(); };
+document.getElementById('rango').onclick = e => { const d = e.target.dataset.d; if (d == null) return; st.rango[st.vista] = +d; renderTab(); };
+document.getElementById('log').onchange = e => { st.log = e.target.checked; renderTab(); };
+const h0 = location.hash.slice(1); if (SECCIONES.some(s => s.id === h0)) st.tab = h0; mark();
 
 fetch('data/dashboard.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
   D = j; j.catalogo.forEach(c => CAT[c.clave] = c);
   const dt = new Date(j.actualizado.replace('Z', ':00Z'));
-  document.getElementById('upd').textContent = 'Actualizado: ' + dt.toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }) + ' · Se actualiza solo dos veces por día';
-  kpis(); catalog(); render('resumen');
+  document.getElementById('upd').textContent = 'Actualizado: ' + dt.toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }) + ' · Se actualiza solo dos veces por día · ' + j.catalogo.length + ' series';
+  renderTab();
 }).catch(err => { document.getElementById('upd').textContent = 'No se pudieron cargar los datos: ' + err; });
 </script>
 </body>

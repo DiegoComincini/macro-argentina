@@ -166,7 +166,7 @@ def src_fci(_=None) -> pd.Series:
     base = "https://api.argentinadatos.com/v1/finanzas/fci/mercadoDinero"
     hoy = pd.Timestamp.today().normalize()
     for fin_mes in pd.date_range("2024-08-31", hoy, freq="ME"):
-        if any(abs((d - fin_mes).days) <= 6 for d in old.index[old.index >= "2024-08-01"]):
+        if not old.empty and any(abs((d - fin_mes).days) <= 6 for d in old.index[old.index >= pd.Timestamp("2024-08-01")]):
             continue
         for k in range(6):
             d = fin_mes - pd.Timedelta(days=k)
@@ -405,7 +405,7 @@ def derive_ampliado(data):
     ing = g("ingreso_disponible")
     if not ing.empty:
         ing4 = ing.resample("QS").last().rolling(4).sum()
-        for k, nk in (("consumo_privado", "consumo_pct_ingreso"), ("fbcf", "inversion_pct_ingreso"), ("ahorro_nacional", "ahorro_pct_ingreso")):
+        for k, nk in (("consumo_privado", "consumo_pct_ingreso"), ("fbcf", "inversion_pct_ingreso")):
             if not g(k).empty:
                 m[nk] = (g(k).resample("QS").last().rolling(4).sum() / ing4 * 100).dropna()
 
@@ -548,6 +548,7 @@ def build_outputs(data, status, d_der, m_der):
         "catalogo": catalogo,
         "diario": pack(dfd, "2010-01-01"),
         "mensual": pack(dfm, START),
+        "pasivos": __import__("reservas_netas").OTROS_PASIVOS,
     }
     (OUT / "dashboard.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
