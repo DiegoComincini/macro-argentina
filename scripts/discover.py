@@ -121,6 +121,71 @@ if __name__ == "__main__":
                 print(f"\n### {q}: HTTP {r.status_code} {r.text[:700]}")
             except Exception as e:
                 print(f"\n### {q}: ERROR {e}")
+        elif q.startswith("pdf:"):
+            # pdf:<url>|<regex opcional>: imprime el texto (o solo las líneas que coinciden, con contexto)
+            import io, re
+            import pdfplumber
+            url, _, pat = q[4:].partition("|")
+            try:
+                r = S.get(url, timeout=120)
+                print(f"\n### {url}: HTTP {r.status_code} {len(r.content)} bytes")
+                with pdfplumber.open(io.BytesIO(r.content)) as pdf:
+                    lines = []
+                    for n, pg in enumerate(pdf.pages, 1):
+                        for ln in (pg.extract_text() or "").splitlines():
+                            lines.append(f"p{n}: {ln}")
+                print(f"  {len(lines)} líneas")
+                if pat:
+                    hits = [i for i, ln in enumerate(lines) if re.search(pat, ln, re.I)]
+                    shown = set()
+                    for i in hits[:40]:
+                        for j in range(max(0, i - 2), min(len(lines), i + 12)):
+                            if j not in shown:
+                                print("  " + lines[j][:220]); shown.add(j)
+                        print("  ...")
+                else:
+                    for ln in lines[:400]:
+                        print("  " + ln[:220])
+            except Exception as e:
+                print(f"\n### {q}: ERROR {e}")
+        elif q.startswith("xlsx:"):
+            import io
+            import pandas as pd
+            try:
+                r = S.get(q[5:], timeout=120)
+                print(f"\n### {q}: HTTP {r.status_code} {len(r.content)} bytes")
+                xl = pd.read_excel(io.BytesIO(r.content), sheet_name=None, header=None)
+                for name, df in xl.items():
+                    print(f"  hoja {name!r}: {df.shape}")
+                    print(df.head(15).to_string(max_colwidth=40)[:3000])
+                    print(df.tail(5).to_string(max_colwidth=40)[:1500])
+            except Exception as e:
+                print(f"\n### {q}: ERROR {e}")
+        elif q.startswith("find:"):
+            # find:<url>|<regex>: muestra las coincidencias del regex en el texto de la respuesta
+            import re
+            url, _, pat = q[5:].partition("|")
+            try:
+                r = S.get(url, timeout=120)
+                ms = sorted(set(re.findall(pat, r.text)))
+                print(f"\n### {url}: HTTP {r.status_code}; {len(ms)} coincidencias")
+                for m in ms[:80]:
+                    print("  ", m)
+            except Exception as e:
+                print(f"\n### {q}: ERROR {e}")
+        elif q.startswith("csv:"):
+            import io
+            import pandas as pd
+            try:
+                r = S.get(q[4:], timeout=120)
+                print(f"\n### {q}: HTTP {r.status_code} {len(r.content)} bytes")
+                txt = r.content.decode("utf-8", errors="replace") if r.content[:3] != b"\xef\xbb\xbf" else r.content[3:].decode("utf-8")
+                rows = txt.splitlines()
+                print(f"  {len(rows)} filas")
+                for ln in rows[:12] + ["..."] + rows[-6:]:
+                    print("  " + ln[:300])
+            except Exception as e:
+                print(f"\n### {q}: ERROR {e}")
         elif q.startswith("bcra:"):
             vid, desde = (q[5:].split(",") + ["2003-01-01"])[:2]
             try:
