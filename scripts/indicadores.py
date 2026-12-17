@@ -143,7 +143,7 @@ INDICADORES = [
          desc="Dólares que familias y empresas tienen depositados en bancos argentinos, expresados en pesos. La serie en dólares (depositos_usd_usd) se obtiene dividiendo por el tipo de cambio mayorista."),
     dict(clave="fae_privado", nombre="Formación de activos externos del sector privado no financiero", unidad="millones de USD", freq="M", grupo="Ahorro",
          fuente="datosgob", args="182.1_C_K_FINC_CINC_0_M_56", fuente_txt="BCRA - Balance cambiario",
-         desc="Compras netas de dólares de personas y empresas en el mercado oficial (atesoramiento). Mide la dolarización del ahorro."),
+         desc="Formación de activos externos de personas y empresas en el mercado oficial. Valores negativos = compras netas de dólares (salen dólares del sistema). Mide la dolarización del ahorro."),
     dict(clave="fci_mm", nombre="Patrimonio de los FCI money market en pesos", unidad="millones de $", freq="D", grupo="Ahorro",
          fuente="fci", args=None, fuente_txt="CNV vía datos.gob.ar (hasta jul-2024) y argentinadatos (desde dic-2026)", agg="last",
          desc="Fondos de liquidez inmediata: hoy son la 'cuenta remunerada' de hogares y empresas."),
@@ -164,7 +164,7 @@ INDICADORES = [
     # ================= Inversión financiera
     dict(clave="merval", nombre="Índice Merval", unidad="puntos", freq="D", grupo="Inversión financiera",
          fuente="merval", args=None, fuente_txt="BYMA vía datos.gob.ar y Yahoo Finance",
-         desc="Principales acciones argentinas, en pesos. Yahoo Finance dejó de actualizar el índice en octubre de 2026; para el seguimiento diario usar el ETF ARGT."),
+         desc="Principales acciones argentinas, en pesos. Historia disponible hasta abril de 2024 (datos.gob.ar); para el seguimiento diario usar el ETF ARGT."),
     dict(clave="argt", nombre="Acciones argentinas en dólares (ETF ARGT)", unidad="USD por cuotaparte", freq="D", grupo="Inversión financiera",
          fuente="yahoo", args=("ARGT", 1.0), fuente_txt="NYSE Arca vía Yahoo Finance",
          desc="ETF que replica las principales acciones argentinas, cotizado en Nueva York. Se actualiza todos los días y sirve como Merval en dólares."),

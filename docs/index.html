@@ -109,7 +109,7 @@ const SECCIONES = [
   { id: 'cambiario', t: 'Cambiario', intro: 'Cotizaciones del dólar, brechas contra el oficial y compra de dólares del sector privado.', charts: [
     { t: 'Tipos de cambio', u: '$ por USD', s: ['tc_mayorista', 'tc_minorista', 'tc_mep', 'tc_ccl', 'tc_blue'], log: true, wide: true },
     { t: 'Brecha cambiaria vs. oficial mayorista', u: '%', s: ['brecha_blue', 'brecha_mep', 'brecha_ccl'] },
-    { t: 'Compra neta de dólares del sector privado (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true },
+    { t: 'Formación de activos externos del sector privado (FAE)', u: 'millones de USD por mes (negativo = compra neta)', s: ['fae_privado'], bar: true, sign: true },
   ]},
   { id: 'reservas', t: 'Reservas', special: 'reservas' },
   { id: 'precios', t: 'Precios', intro: 'Inflación medida por el INDEC y lo que esperan los analistas (REM del BCRA).', charts: [
@@ -138,7 +138,7 @@ const SECCIONES = [
     { t: 'Plazos fijos privados reales', u: '% i.a. real', s: ['pf_privado_real_ia'], bar: true, sign: true },
     { t: 'FCI money market en pesos de hoy', u: 'millones de $ constantes', s: ['fci_mm_real'], area: true },
     { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd_usd'], area: true },
-    { t: 'Compra neta de dólares para atesoramiento (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true },
+    { t: 'Formación de activos externos del sector privado (FAE)', u: 'millones de USD por mes (negativo = compra neta)', s: ['fae_privado'], bar: true, sign: true },
   ]},
   { id: 'invreal', t: 'Inversión real', intro: 'Construcción, industria, maquinaria importada e inversión de Cuentas Nacionales.', charts: [
     { t: 'ISAC: insumos de la construcción', u: 'índice 2004=100', s: ['isac'], area: true },
@@ -149,11 +149,9 @@ const SECCIONES = [
     { t: 'Importaciones de bienes de capital, variación interanual', u: '% i.a.', s: ['impo_bk_ia'], bar: true, sign: true },
     { t: 'Inversión (FBCF) real', u: '% i.a. real', s: ['fbcf_real_ia'], bar: true, sign: true },
   ]},
-  { id: 'invfin', t: 'Inversión financiera', intro: 'Acciones, bonos soberanos, riesgo país y crédito hipotecario.', charts: [
+  { id: 'invfin', t: 'Inversión financiera', intro: 'Acciones, bonos soberanos, riesgo país y crédito hipotecario. El Merval tiene historia hasta abril de 2024 en mensual.csv y en su CSV, pero ninguna fuente gratuita con acceso automático lo publica hoy; para el seguimiento diario se usa el ETF ARGT.', charts: [
     { t: 'Acciones argentinas en dólares (ETF ARGT)', u: 'USD por cuotaparte', s: ['argt'], area: true },
-    { t: 'Merval en dólares CCL', u: 'USD', s: ['merval_ccl'], area: true, desc: 'Merval en pesos dividido por el dólar CCL. La fuente del Merval dejó de actualizarse en octubre de 2026.' },
-    { t: 'Merval en pesos', u: 'puntos', s: ['merval'], log: true, area: true },
-    { t: 'Bonos soberanos en dólares', u: 'USD por 100 de valor nominal', s: ['gd30_usd', 'al30_usd'] },
+    { t: 'Bonos soberanos en dólares', u: 'USD por 100 de valor nominal', s: ['gd30_usd', 'al30_usd'], desc: 'Los saltos hacia abajo en enero y julio son pagos de cupón y amortización, no caídas de precio: el bono devuelve parte del capital.' },
     { t: 'Riesgo país', u: 'puntos básicos', s: ['riesgo_pais'], area: true },
     { t: 'Préstamos hipotecarios', u: 'millones de $', s: ['prest_hipotecarios'], log: true, area: true },
     { t: 'Préstamos hipotecarios reales', u: '% i.a. real', s: ['hipotecarios_real_ia'], bar: true, sign: true },
@@ -362,7 +360,7 @@ function renderReservas(m) {
   card(g, { t: 'De las brutas a las netas', u: 'millones de USD (capas apiladas)', s: ['reservas_netas', 'encajes_usd', 'swap_china_usd', 'otros_pasivos_usd'], stack: true, wide: true,
     desc: 'Las cuatro capas suman las reservas brutas. Cuando las netas son negativas, la capa azul queda por debajo de cero.' }, st.vista, r, st.log);
   card(g, { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd_usd'], area: true }, st.vista, r, st.log);
-  card(g, { t: 'Compra neta de dólares del sector privado (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true }, st.vista, r, st.log);
+  card(g, { t: 'Formación de activos externos del sector privado (FAE)', u: 'millones de USD por mes (negativo = compra neta)', s: ['fae_privado'], bar: true, sign: true }, st.vista, r, st.log);
 }
 
 function renderDatos(m) {

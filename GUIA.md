@@ -65,7 +65,7 @@ Los **patentamientos** no están: ACARA/SIOMAA no publica una serie con acceso a
 ### Ahorro
 **Tasa real de plazo fijo:** TEA del plazo fijo a 30 días contra la inflación esperada (REM). Positiva = el plazo fijo le gana a la inflación esperada.
 **Plazos fijos privados y FCI money market en pesos de hoy:** dónde se ubica la liquidez en pesos. Si caen en términos reales y sube la compra de dólares, hay dolarización.
-**Depósitos en dólares y compra neta de dólares del sector privado (FAE):** la dolarización del ahorro dentro y fuera del sistema.
+**Depósitos en dólares y formación de activos externos (FAE):** la dolarización del ahorro dentro y fuera del sistema. En la FAE, los valores negativos son compras netas de dólares.
 La **tasa de ahorro nacional** de Cuentas Nacionales no está incluida porque su serie en datos.gob.ar está vacía.
 
 ### Inversión real
@@ -74,8 +74,8 @@ La **tasa de ahorro nacional** de Cuentas Nacionales no está incluida porque su
 **Formación bruta de capital fijo (trimestral):** el dato de Cuentas Nacionales, deflactado con el IPC como aproximación.
 
 ### Inversión financiera
-**Acciones:** el ETF ARGT (acciones argentinas cotizando en Nueva York, en dólares) se actualiza todos los días. El Merval en pesos y en dólares CCL tiene historia larga, pero la fuente dejó de actualizarse en octubre de 2026.
-**Bonos GD30 y AL30 en dólares:** precio por cada 100 de valor nominal. Suben cuando baja el riesgo país. La diferencia entre ambos refleja la prima por legislación (Nueva York vs. Argentina).
+**Acciones:** el ETF ARGT (acciones argentinas cotizando en Nueva York, en dólares) se actualiza todos los días. El Merval tiene historia hasta abril de 2024 en los CSV, pero ninguna fuente gratuita con acceso automático lo publica hoy.
+**Bonos GD30 y AL30 en dólares:** precio por cada 100 de valor nominal. Suben cuando baja el riesgo país; los saltos hacia abajo de enero y julio son pagos de cupón y amortización. La diferencia entre ambos refleja la prima por legislación (Nueva York vs. Argentina).
 **Préstamos hipotecarios:** su crecimiento real muestra la vuelta del crédito de largo plazo.
 
 ## 3. Cómo se leen juntas (las relaciones clave)
