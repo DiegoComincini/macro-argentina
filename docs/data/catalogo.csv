@@ -6,8 +6,8 @@ tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-17,1746.3,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-14,49734.0,ok,False
 riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-16,877.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.3359,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.42,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.887,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.41,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-15,25.125,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-15,24.72,ok,False
@@ -15,7 +15,7 @@ badlar,Tasa BADLAR bancos privados,% TNA,D,Monetario,BCRA,Tasa que pagan los ban
 base_monetaria,Base monetaria,millones de $,D,Monetario,BCRA,Billetes y monedas en circulación más depósitos de los bancos en el BCRA. Es el dinero que emite el BCRA.,2026-12-14,52219994.0,ok,False
 depositos,Depósitos totales en el sistema financiero,millones de $,D,Financiero,BCRA,Depósitos en pesos en entidades financieras.,2026-12-14,264410900.0,ok,False
 prestamos,Préstamos al sector privado,millones de $,D,Financiero,BCRA,Crédito de los bancos a familias y empresas. Muestra la profundidad financiera.,2026-12-14,157559512.0,ok,False
-m2,M2 privado,millones de $,D,Monetario,BCRA,Circulante en poder del público más cuentas corrientes y cajas de ahorro del sector privado.,2026-12-11,100175066.0,ok,False
+m2,M2,millones de $,D,Monetario,BCRA,Circulante en poder del público más cuentas corrientes y cajas de ahorro (sectores público y privado).,2026-12-11,100175066.0,ok,False
 ipc,"IPC nacional, nivel general",índice dic-2016=100,M,Precios,INDEC,Índice de precios al consumidor. De acá salen la inflación mensual e interanual.,2026-10-01,12785.9321,ok,False
 rem_12m,Inflación esperada próximos 12 meses (REM),% i.a.,M,Precios,BCRA - REM,Mediana de lo que esperan los analistas que encuesta el BCRA. Sirve para calcular la tasa real ex ante.,2026-11-30,23.5,ok,False
 emae,EMAE desestacionalizado,índice 2004=100,M,Actividad,INDEC,"Estimador mensual de la actividad económica, proxy mensual del PBI. La versión desestacionalizada permite comparar mes contra mes.",2026-08-01,149.8907,ok,False
