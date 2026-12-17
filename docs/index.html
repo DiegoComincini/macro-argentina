@@ -137,7 +137,7 @@ const SECCIONES = [
     { t: 'Plazos fijos privados en pesos de hoy', u: 'millones de $ constantes', s: ['pf_privado_real'], area: true },
     { t: 'Plazos fijos privados reales', u: '% i.a. real', s: ['pf_privado_real_ia'], bar: true, sign: true },
     { t: 'FCI money market en pesos de hoy', u: 'millones de $ constantes', s: ['fci_mm_real'], area: true },
-    { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd'], area: true },
+    { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd_usd'], area: true },
     { t: 'Compra neta de dólares para atesoramiento (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true },
   ]},
   { id: 'invreal', t: 'Inversión real', intro: 'Construcción, industria, maquinaria importada e inversión de Cuentas Nacionales.', charts: [
@@ -361,7 +361,7 @@ function renderReservas(m) {
   card(g, { t: 'Reservas brutas y netas', u: 'millones de USD', s: ['reservas', 'reservas_netas'], wide: true }, st.vista, r, st.log);
   card(g, { t: 'De las brutas a las netas', u: 'millones de USD (capas apiladas)', s: ['reservas_netas', 'encajes_usd', 'swap_china_usd', 'otros_pasivos_usd'], stack: true, wide: true,
     desc: 'Las cuatro capas suman las reservas brutas. Cuando las netas son negativas, la capa azul queda por debajo de cero.' }, st.vista, r, st.log);
-  card(g, { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd'], area: true }, st.vista, r, st.log);
+  card(g, { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd_usd'], area: true }, st.vista, r, st.log);
   card(g, { t: 'Compra neta de dólares del sector privado (FAE)', u: 'millones de USD por mes', s: ['fae_privado'], bar: true, sign: true }, st.vista, r, st.log);
 }
 

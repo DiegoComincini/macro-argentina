@@ -167,8 +167,9 @@ def src_fci(_=None) -> pd.Series:
         return sum(vals) / 1e6 if vals else None
 
     base = "https://api.argentinadatos.com/v1/finanzas/fci/mercadoDinero"
-    hoy = pd.Timestamp.today().normalize()
-    for fin_mes in pd.date_range("2024-08-31", hoy, freq="ME"):
+    # Los cortes históricos por fecha de argentinadatos mezclan fondos con datos viejos y
+    # no son comparables; solo se usa el último dato publicado y la serie crece día a día.
+    for fin_mes in []:
         if not old.empty and any(abs((d - fin_mes).days) <= 6 for d in old.index[old.index >= pd.Timestamp("2024-08-01")]):
             continue
         for k in range(6):
@@ -397,6 +398,10 @@ def derive_ampliado(data):
     if not g("ahorro_nacional").empty:
         m["ahorro_nacional_real_ia"] = real_q(g("ahorro_nacional"))
 
+    if not g("depositos_usd").empty and not g("tc_mayorista").empty:
+        d_usd = (to_month(g("depositos_usd"), "last") / to_month(g("tc_mayorista"), "mean")).dropna()
+        d["depositos_usd_usd"] = d_usd
+
     # ---- Inversión real
     for k, nk in (("isac", "isac_ia"), ("ipi_original", "ipi_ia"), ("impo_bk", "impo_bk_ia")):
         if not g(k).empty:
@@ -427,7 +432,7 @@ def derive_ampliado(data):
     res = g("reservas")
     if not res.empty:
         idx = res.index
-        dep = g("depositos_usd").sort_index()
+        dep = d.get("depositos_usd_usd", E).sort_index()
         enc = pd.Series(0.0, index=idx)
         if not dep.empty:
             base = (dep * rn.COEF_ENCAJES)
@@ -494,6 +499,7 @@ DERIVADAS = {
     "gd30_usd": ("GD30 en dólares (precio en pesos / CCL)", "USD por 100 VN", "D", "Inversión financiera"),
     "al30_usd": ("AL30 en dólares (precio en pesos / MEP)", "USD por 100 VN", "D", "Inversión financiera"),
     "hipotecarios_real_ia": ("Préstamos hipotecarios reales, variación interanual", "% i.a. real", "M", "Inversión financiera"),
+    "depositos_usd_usd": ("Depósitos en dólares del sector privado", "millones de USD", "M", "Ahorro"),
     "encajes_usd": ("Encajes en dólares (estimados)", "millones de USD", "D", "Reservas"),
     "swap_china_usd": ("Swap con China valuado en dólares", "millones de USD", "D", "Reservas"),
     "otros_pasivos_usd": ("Otros pasivos de corto plazo (repos)", "millones de USD", "D", "Reservas"),
