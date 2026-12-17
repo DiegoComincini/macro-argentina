@@ -162,7 +162,7 @@ const MENSUAL = [
   { t: 'Comercio exterior', u: 'millones de USD', s: ['exportaciones', 'importaciones', 'saldo_comercial'] },
   { t: 'Agregados monetarios y crédito, variación interanual', u: '% i.a.', s: ['base_monetaria_ia', 'm2_ia', 'depositos_ia', 'prestamos_ia'] },
   { t: 'Tipo de cambio, promedio mensual', u: '$ por USD', s: ['tc_mayorista', 'tc_mep', 'tc_ccl', 'tc_blue'], log: true },
-  { t: 'Brecha cambiaria, promedio mensual', u: '%', s: ['brecha_blue', 'brecha_ccl'] },
+  { t: 'Brecha cambiaria, promedio mensual', u: '%', s: ['brecha_blue', 'brecha_mep', 'brecha_ccl'] },
   { t: 'Reservas brutas, fin de mes', u: 'millones de USD', s: ['reservas'] },
   { t: 'Riesgo país, promedio mensual', u: 'puntos básicos', s: ['riesgo_pais'] },
   { t: 'Desocupación (trimestral)', u: '% de la PEA', s: ['desempleo'] },
@@ -173,13 +173,13 @@ const MENSUAL = [
 ];
 const RESUMEN = [
   { t: 'Inflación mensual', u: '% m/m', s: ['ipc_mensual'], bar: true, f: 'mensual', r: 400 },
-  { t: 'Dólar oficial y brecha', u: '$ por USD', s: ['tc_mayorista', 'tc_blue', 'tc_ccl'], f: 'diario', r: 365 },
+  { t: 'Dólar oficial y brecha', u: '$ por USD', s: ['tc_mayorista', 'tc_mep', 'tc_ccl', 'tc_blue'], f: 'diario', r: 365 },
   { t: 'Riesgo país', u: 'puntos básicos', s: ['riesgo_pais'], f: 'diario', r: 365 },
   { t: 'Reservas brutas', u: 'millones de USD', s: ['reservas'], f: 'diario', r: 365 },
 ];
 // up: true si una suba es "mala" (se pinta en rojo)
 const KPIS = [
-  ['tc_mayorista', 'diario', true], ['tc_blue', 'diario', true], ['brecha_ccl', 'diario', true], ['riesgo_pais', 'diario', true],
+  ['tc_mayorista', 'diario', true], ['tc_mep', 'diario', true], ['tc_blue', 'diario', true], ['brecha_mep', 'diario', true], ['brecha_ccl', 'diario', true], ['riesgo_pais', 'diario', true],
   ['reservas', 'diario', false], ['ipc_mensual', 'mensual', true], ['ipc_interanual', 'mensual', true], ['rem_12m', 'mensual', true],
   ['emae_interanual', 'mensual', false], ['badlar', 'diario', null], ['salario_real', 'mensual', false], ['desempleo', 'mensual', true],
 ];
