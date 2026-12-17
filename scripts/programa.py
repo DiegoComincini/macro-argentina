@@ -10,12 +10,12 @@ y cuando el BCRA cambie su programa monetario o cambiario.
 # Desembolsos del acuerdo de Facilidades Extendidas (EFF) de abril de 2025, en millones de USD.
 # Son deuda del Tesoro con el FMI. El criterio de reservas netas del FMI resta los desembolsos
 # netos acumulados de este programa, así que las RIN "criterio FMI" bajan con cada desembolso.
-# Agregar una fila cuando se acredite el próximo (el de la tercera revisión, ~US$ 800 M, estaba
-# pendiente de aprobación del Directorio a mediados de diciembre de 2026).
+# Agregar una fila cuando se acredite el próximo (la cuarta revisión evalúa las metas de dic-2026).
 DESEMBOLSOS_FMI = [
     ("2025-04-15", 12_000, "Desembolso inicial del EFF (abril de 2025)"),
     ("2025-08-04", 2_000, "Primera revisión (aprobada el 31/7/2025)"),
     ("2026-05-26", 1_000, "Segunda revisión (aprobada el 21/5/2026)"),
+    ("2026-12-17", 900, "Tercera revisión (aprobada el 15/12/2026; DEG 600 M)"),
 ]
 
 # Fecha de referencia del objetivo de reservas de 2026: la variación de las RIN se mide desde acá.
@@ -23,6 +23,9 @@ RIN_BASE_FECHA = "2025-12-31"
 # Objetivo del programa para 2026: aumento de las RIN de al menos US$ 8.000 M en el año
 # (FMI, informe de la segunda revisión, mayo de 2026). Medido a tipos de cambio del programa.
 RIN_OBJETIVO_2026 = 8_000
+
+# Meta fiscal 2026: resultado primario del Gobierno federal, billones de pesos (1,4% del PBI).
+PRIMARIO_OBJETIVO_2026 = 16.26
 
 # Programa de compras de divisas del BCRA para 2026 (anuncio de diciembre de 2025):
 # escenario base de US$ 10.000 M, hasta US$ 17.000 M si crece la demanda de dinero.
@@ -39,11 +42,11 @@ METAS_FMI = [
     dict(meta="Reservas internacionales netas (RIN): piso de la variación acumulada desde fin de 2024",
          periodo="Junio 2026", objetivo="−US$ 8.600 M (meta recortada en la 2.ª revisión)",
          resultado="−US$ 3.111 M: sobrecumplida por unos US$ 5.500 M",
-         estado="cumplida", fuente="3.ª revisión, acuerdo técnico (oct-2026)"),
+         estado="cumplida", fuente="3.ª revisión, aprobada por el Directorio el 15/12/2026"),
     dict(meta="Resultado primario del Gobierno federal: piso acumulado en el año",
          periodo="Junio 2026", objetivo="$ 6,86 billones (recortada desde $ 8,46 billones)",
-         resultado="$ 6,29 billones (0,6% del PBI): incumplida, se pide dispensa (waiver)",
-         estado="incumplida", fuente="3.ª revisión, acuerdo técnico (oct-2026)"),
+         resultado="$ 6,29 billones (0,6% del PBI): incumplida, el FMI otorgó dispensa (waiver)",
+         estado="incumplida", fuente="3.ª revisión, aprobada por el Directorio el 15/12/2026"),
     dict(meta="Reservas internacionales netas (RIN): aumento en 2026",
          periodo="Diciembre 2026", objetivo="Al menos +US$ 8.000 M desde el 31/12/2025",
          resultado="", estado="en curso", seguimiento="rin_fmi_var",

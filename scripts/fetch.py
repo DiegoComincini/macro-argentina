@@ -19,6 +19,7 @@ from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 import urllib3
@@ -409,6 +410,37 @@ def derive(data: dict[str, pd.Series]):
     return d, m
 
 
+def encajes_por_flujo(idx, flujo: pd.Series, n1m: pd.Series) -> pd.Series:
+    """Encajes en dólares de los bancos en el BCRA, diarios.
+
+    El BCRA publica cada día la variación de reservas por "efectivo mínimo" (el cambio en las cuentas
+    en dólares de los bancos en el BCRA). Su suma acumulada da la forma de la serie; falta el nivel.
+    El nivel sale de la planilla NEDD: su partida "Autoridades Monetarias, egresos a 1 mes" incluye los
+    encajes más los depósitos en dólares del Tesoro en el BCRA. Cada año se toma como ancla el mes en
+    que la planilla queda más cerca del flujo acumulado (cuando los depósitos del Tesoro son mínimos),
+    con un piso móvil de tres años, y entre anclas se interpola. Así los depósitos del Tesoro, que el
+    FMI cuenta como reservas propias, no se restan como si fueran encajes. La serie empieza con la
+    primera planilla disponible (enero de 2014).
+    """
+    nada = pd.Series(np.nan, index=idx)
+    flujo, n1m = flujo.dropna().sort_index(), n1m.dropna().sort_index()
+    if flujo.empty or n1m.empty:
+        return nada
+    acum = flujo.cumsum()
+    acum_fm = acum.resample("ME").last()
+    brecha = (n1m - acum_fm.reindex(n1m.index)).dropna()
+    if brecha.empty:
+        return nada
+    anual = brecha.groupby(brecha.index.year).agg(["min", "idxmin"])
+    piso = anual["min"].rolling(3, center=True, min_periods=1).min()
+    anclas = pd.Series(piso.values, index=pd.DatetimeIndex(anual["idxmin"].values)).sort_index()
+    u = idx.union(anclas.index)
+    # sin extrapolar hacia atrás: antes de la primera planilla (2014) el flujo acumulado se desvía
+    nivel = anclas.reindex(u).interpolate(method="time").ffill().reindex(idx)
+    acum_d = acum.reindex(idx.union(acum.index)).ffill().reindex(idx)
+    return (acum_d + nivel).clip(lower=0)
+
+
 def derive_ampliado(data):
     """Consumo, ahorro, inversión, mercados y reservas netas."""
     import reservas_netas as rn
@@ -505,49 +537,46 @@ def derive_ampliado(data):
             swap = (rn.SWAP_CHINA_CNY / cny).where(idx >= rn.SWAP_CHINA_DESDE, 0.0)
 
         def escalon(s_m):
-            """Dato de fin de mes -> valor diario que se mantiene hasta la planilla siguiente."""
-            return s_m.reindex(idx.union(s_m.index)).ffill().reindex(idx)
+            """Dato de fin de mes -> valor diario que se mantiene hasta la planilla siguiente.
+            El dato rige desde el último día hábil del mes (la planilla es al cierre del mes)."""
+            s_m = s_m.dropna().sort_index()
+            pos = idx.searchsorted(s_m.index, side="right") - 1
+            ok = pos >= 0
+            s2 = pd.Series(s_m.values[ok], index=idx[pos[ok]])
+            s2 = s2[~s2.index.duplicated(keep="last")]
+            return s2.reindex(idx).ffill()
 
-        # (1) Hasta 2023: encajes estimados como proporción de los depósitos en dólares
-        enc = pd.Series(0.0, index=idx)
-        dep = d.get("depositos_usd_usd", E).sort_index()
-        if not dep.empty:
-            base = dep * rn.COEF_ENCAJES
-            base.index = base.index + pd.offsets.MonthEnd(0)
-            enc = escalon(base).fillna(0)
-        otros = pd.Series(0.0, index=idx)
-        # (2) Desde 2024: pasivos de la planilla NEDD del BCRA (dato oficial de fin de mes)
-        n1m, n13, n312, nrep, nfw = (g(k) for k in ("nedd_am_1m", "nedd_am_1a3m", "nedd_am_3a12m", "nedd_am_repos", "nedd_am_forwards"))
+        cero = pd.Series(0.0, index=idx)
+        # (1) Encajes en dólares de los bancos en el BCRA: flujo diario de "efectivo mínimo" acumulado,
+        #     anclado a la planilla NEDD (ver encajes_por_flujo). Empieza en 2014.
+        enc = encajes_por_flujo(idx, g("var_res_encajes"), g("nedd_am_1m"))
+        # (2) Repos y otros pagos del BCRA en moneda extranjera a 12 meses (planilla NEDD, punto II.3)
+        # (3) Otros swaps además del de China (planilla, punto II.2; por ejemplo, el del Tesoro de EE.UU.)
         corte = pd.Timestamp(rn.NEDD_DESDE)
-        if not n1m.empty and n1m.index.max() >= corte:
-            n1m = n1m[n1m.index >= corte]
-            ult = n1m.index.max()
-            enc_n = escalon(n1m)
-            # después de la última planilla, los encajes se actualizan con el flujo diario de efectivo mínimo
-            flujo = g("var_res_encajes").sort_index()
-            flujo = flujo[flujo.index > ult].cumsum()
-            if not flujo.empty:
-                enc_n = enc_n + escalon(flujo).where(idx > ult, 0).fillna(0)
-            # repos con bancos que vencen en 12 meses (los BOPREAL y otros pagos a 1-12 meses no se restan:
-            # son deuda del BCRA de largo plazo; se muestran en la sección Deuda)
-            otros_n = escalon(nrep[nrep.index >= corte]).fillna(0) if not nrep.empty else pd.Series(0.0, index=idx)
-            if not nfw.empty:
-                # otros swaps o forwards del BCRA además del de China (por ejemplo, el del Tesoro de EE.UU.)
-                china_fm = (rn.SWAP_CHINA_CNY / g("usdcny")).resample("ME").last()
-                extra = (nfw[nfw.index >= corte] - china_fm.reindex(nfw[nfw.index >= corte].index)).clip(lower=0).dropna()
-                if not extra.empty:
-                    otros_n = otros_n + escalon(extra).fillna(0)
-            mask = (idx >= corte) & enc_n.notna()
-            enc = enc.where(~mask, enc_n)
-            otros = otros.where(~mask, otros_n)
-        # (3) Ajustes manuales: pasivos nuevos posteriores a la última planilla
+        nrep, nfw = g("nedd_am_repos"), g("nedd_am_forwards")
+        repos, otros = cero.copy(), cero.copy()
+        if not nrep.empty:
+            repos = escalon(nrep[nrep.index >= corte]).where(idx >= corte, 0).fillna(0)
+        if not nfw.empty:
+            china_fm = (rn.SWAP_CHINA_CNY / g("usdcny")).resample("ME").last()
+            nfw = nfw[nfw.index >= corte]
+            extra = (nfw - china_fm.reindex(nfw.index)).clip(lower=0).dropna()
+            # menos de US$ 300 M es diferencia de valuación del yuan, no otro swap
+            extra = extra.where(extra > 300, 0)
+            if not extra.empty:
+                otros = escalon(extra).where(idx >= corte, 0).fillna(0)
+        # (4) Ajustes manuales: pasivos nuevos posteriores a la última planilla
         for _, desde, hasta, monto in rn.OTROS_PASIVOS:
             mask = (idx >= pd.Timestamp(desde)) & ((idx < pd.Timestamp(hasta)) if hasta else True)
             otros = otros + pd.Series(mask * monto, index=idx)
-        d["encajes_usd"] = enc.fillna(0)
-        d["swap_china_usd"] = swap
-        d["otros_pasivos_usd"] = otros.fillna(0)
-        d["reservas_netas"] = (res - d["encajes_usd"] - swap - d["otros_pasivos_usd"]).dropna()
+        desde_enc = enc.first_valid_index()
+        if desde_enc is not None:
+            vale = idx >= desde_enc
+            d["encajes_usd"] = enc[vale]
+            d["swap_china_usd"] = swap[vale]
+            d["repos_usd"] = repos[vale]
+            d["otros_pasivos_usd"] = otros.fillna(0)[vale]
+            d["reservas_netas"] = (res - enc - swap - repos - otros.fillna(0))[vale].dropna()
     return d, m
 
 
@@ -559,6 +588,7 @@ def derive_analisis(data, d0, m0):
     """Inflación por categorías, desestacionalización, programa con el FMI, bandas y deuda."""
     import desestacionalizar as ds
     import programa as pg
+    import reservas_netas as rn
 
     global METODO_SA
     d, m = {}, {}
@@ -642,7 +672,11 @@ def derive_analisis(data, d0, m0):
             eff = eff + pd.Series((idx >= pd.Timestamp(f)) * float(monto), index=idx)
         desde = idx >= pd.Timestamp("2025-01-01")
         d["desembolsos_fmi_acum"] = eff[desde]
-        rin = (rn_ - eff)[desde]
+        # El FMI solo resta pasivos con plazo original menor a un año: los repos vigentes del BCRA
+        # (2025-2026, renovados hasta 2028) no se restan. Ver scripts/reservas_netas.py
+        rep = d0.get("repos_usd", E)
+        suma = rep.reindex(idx).fillna(0) if (not rep.empty and not rn.REPOS_EN_RIN_FMI) else 0.0
+        rin = (rn_ + suma - eff)[desde]
         d["rin_fmi"] = rin
         oz, oro = g("nedd_oro_oz"), g("oro_usd")
         ref = pd.Timestamp(pg.RIN_BASE_FECHA)
@@ -721,7 +755,8 @@ DERIVADAS = {
     "depositos_usd_usd": ("Depósitos en dólares del sector privado", "millones de USD", "M", "Ahorro"),
     "encajes_usd": ("Encajes en dólares (estimados)", "millones de USD", "D", "Reservas"),
     "swap_china_usd": ("Swap con China valuado en dólares", "millones de USD", "D", "Reservas"),
-    "otros_pasivos_usd": ("Otros pasivos de corto plazo (repos)", "millones de USD", "D", "Reservas"),
+    "repos_usd": ("Repos y otros pagos del BCRA a 12 meses", "millones de USD", "D", "Reservas"),
+    "otros_pasivos_usd": ("Otros swaps del BCRA (además del de China)", "millones de USD", "D", "Reservas"),
     "reservas_netas": ("Reservas netas (estimación propia)", "millones de USD", "D", "Reservas"),
     "base_monetaria_ia": ("Base monetaria, variación interanual", "% i.a.", "M", "Monetario"),
     "m2_ia": ("M2, variación interanual", "% i.a.", "M", "Monetario"),
@@ -815,6 +850,7 @@ def programa_payload(dfd, dfm):
         "desembolsos": pg.DESEMBOLSOS_FMI,
         "rin_base": pg.RIN_BASE_FECHA,
         "rin_objetivo": pg.RIN_OBJETIVO_2026,
+        "primario_objetivo": pg.PRIMARIO_OBJETIVO_2026,
         "compras_objetivo": pg.COMPRAS_BCRA_2026,
         "bandas_texto": pg.BANDAS_TEXTO,
         "metodo_sa": METODO_SA,

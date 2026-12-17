@@ -34,6 +34,7 @@ URL = "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/temp{mm:0
 CACHE = Path(__file__).resolve().parents[1] / "docs" / "data" / "nedd.csv"
 DESDE = "2014-01"
 REVISAR_MESES = 3
+MAX_DESCARGAS = 70  # por corrida: la historia completa se completa en pocas corridas sin pasar el límite de tiempo
 
 S = requests.Session()
 S.headers["User-Agent"] = "macro-argentina-dashboard/1.0"
@@ -129,9 +130,10 @@ def _parse(content: bytes) -> dict:
             return [v for v, _ in nums[:4]], [v for v, _ in nums[4:8]]
         return [v for v, x in nums if x < bnd], [v for v, x in nums if x >= bnd]
 
-    def buckets(prefix, vals, sign=-1):
+    def buckets(prefix, vals):
+        # los egresos vienen con signo negativo (a veces con otro carácter de menos): se guardan en positivo
         if len(vals) >= 4:
-            r[f"{prefix}_1m"], r[f"{prefix}_1a3m"], r[f"{prefix}_3a12m"] = (sign * v for v in vals[1:4])
+            r[f"{prefix}_1m"], r[f"{prefix}_1a3m"], r[f"{prefix}_3a12m"] = (abs(v) + 0.0 for v in vals[1:4])
 
     # II.1: egresos (salidas) de capital e intereses, por plazo
     p = find(r"Préstamos en moneda extranjera", s2, s3)
@@ -139,14 +141,14 @@ def _parse(content: bytes) -> dict:
     inte = find(r"^Intereses", cap or s2, s3)
     am_c, gc_c = split(cap)
     am_i, gc_i = split(inte)
-    am = [a + b for a, b in zip(am_c, am_i)] if am_c and am_i and len(am_c) == len(am_i) else am_c
-    gc = [a + b for a, b in zip(gc_c, gc_i)] if gc_c and gc_i and len(gc_c) == len(gc_i) else gc_c
+    am = [abs(a) + abs(b) for a, b in zip(am_c, am_i)] if am_c and am_i and len(am_c) == len(am_i) else am_c
+    gc = [abs(a) + abs(b) for a, b in zip(gc_c, gc_i)] if gc_c and gc_i and len(gc_c) == len(gc_i) else gc_c
     buckets("am", am)
     buckets("gc", gc)
     if gc_c:
-        r["gc_capital"] = -gc_c[0]
+        r["gc_capital"] = abs(gc_c[0]) + 0.0
     if gc_i:
-        r["gc_intereses"] = -gc_i[0]
+        r["gc_intereses"] = abs(gc_i[0]) + 0.0
 
     # II.2: posiciones a término y futuros (en el BCRA: el tramo a término del swap con China)
     k = find(r"Posiciones agregadas cortas y largas de contratos a t", s2, s3)
@@ -155,14 +157,14 @@ def _parse(content: bytes) -> dict:
             if L[j]["nums"]:
                 a, _ = split(j)
                 if a:
-                    r["am_forwards"] = -a[0]
+                    r["am_forwards"] = abs(a[0]) + 0.0
                 break
     # II.3: otros (recompras / repos)
     o = find(r"^3\.\s*Otros", s2, s3)
     if o is not None:
         a, _ = split(o)
         if a:
-            r["am_repos"] = -a[0]
+            r["am_repos"] = abs(a[0]) + 0.0
 
     # IV.1(b): instrumentos en moneda extranjera liquidados en pesos (futuros de dólar)
     if s4 is not None:
@@ -172,9 +174,9 @@ def _parse(content: bytes) -> dict:
             cor = find(r"Posiciones cortas", b, c)
             lar = find(r"Posiciones largas", b, c)
             v = primero(cor)
-            r["fut_cortas"] = -v if v is not None else 0.0
+            r["fut_cortas"] = abs(v) + 0.0 if v is not None else 0.0
             v = primero(lar)
-            r["fut_largas"] = v if v is not None else 0.0
+            r["fut_largas"] = abs(v) + 0.0 if v is not None else 0.0
     return r
 
 
@@ -184,12 +186,17 @@ def tabla() -> pd.DataFrame:
     old = pd.read_csv(CACHE, parse_dates=["fecha"]).set_index("fecha") if CACHE.exists() else pd.DataFrame()
     hoy = pd.Timestamp.today()
     ult = hoy.to_period("M") - 1
-    filas = {}
-    for p in pd.period_range(DESDE, ult, freq="M"):
+    filas, bajadas = {}, 0
+    # de la más nueva a la más vieja, así el último dato siempre está aunque falte historia
+    for p in reversed(pd.period_range(DESDE, ult, freq="M")):
         fecha = p.to_timestamp(how="end").normalize()
         reciente = p > ult - REVISAR_MESES
         if not old.empty and fecha in old.index and not reciente:
             continue
+        if bajadas >= MAX_DESCARGAS:
+            print(f"  NEDD: límite de {MAX_DESCARGAS} planillas por corrida; el resto se baja en las próximas")
+            break
+        bajadas += 1
         url = URL.format(mm=p.month, yy=p.year % 100)
         try:
             resp = S.get(url, timeout=60)

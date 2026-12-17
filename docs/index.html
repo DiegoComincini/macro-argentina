@@ -84,6 +84,16 @@ h2.sec{font-size:13px;margin:22px 0 10px;color:var(--text-secondary);font-weight
 .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
 .dl a{display:block;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text-primary);text-decoration:none}
 .dl a span{display:block;color:var(--text-secondary);font-size:12.5px;margin-top:4px}
+.tblwrap{overflow-x:auto;margin-bottom:16px}
+.metas{width:100%;border-collapse:collapse;background:var(--surface-1);border:1px solid var(--border);font-size:13px}
+.metas th,.metas td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.metas th{color:var(--text-secondary);font-weight:600;font-size:12px}
+.metas td.fu{color:var(--text-secondary);font-size:12px}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.st.cumplida{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.st.incumplida{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.st.curso{background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border)}
+.box p{margin:6px 0}.box ul{margin:4px 0;padding-left:20px}
 .prose{max-width:860px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:8px 24px 16px}
 .prose h2{font-size:16px;margin-top:20px}
 @media (max-width:620px){.grid{grid-template-columns:1fr}main{padding:14px}header{padding:12px 14px 0}}
@@ -112,13 +122,24 @@ const SECCIONES = [
     { t: 'Formación de activos externos del sector privado (FAE)', u: 'millones de USD por mes (negativo = compra neta)', s: ['fae_privado'], bar: true, sign: true },
   ]},
   { id: 'reservas', t: 'Reservas', special: 'reservas' },
-  { id: 'precios', t: 'Precios', intro: 'Inflación medida por el INDEC y lo que esperan los analistas (REM del BCRA).', charts: [
+  { id: 'programa', t: 'Programa y FMI', special: 'programa' },
+  { id: 'precios', t: 'Precios', intro: 'Inflación medida por el INDEC, por categorías, sin estacionalidad y lo que esperan los analistas (REM del BCRA). La núcleo excluye regulados y estacionales y es la mejor medida de la tendencia. La tasa de 3 meses anualizada muestra hacia dónde va la inflación antes que la interanual, que arrastra los últimos 12 meses.', charts: [
     { t: 'Inflación mensual', u: '% m/m', s: ['ipc_mensual'], bar: true },
     { t: 'Inflación interanual y esperada a 12 meses', u: '%', s: ['ipc_interanual', 'rem_12m'] },
+    { t: 'Inflación mensual por categorías', u: '% m/m', s: ['ipc_nucleo_mensual', 'ipc_regulados_mensual', 'ipc_estacionales_mensual'], wide: true,
+      desc: 'Núcleo: sin regulados ni estacionales. Regulados: tarifas, combustibles, transporte, prepagas, cigarrillos y educación. Estacionales: frutas, verduras, ropa y turismo.' },
+    { t: 'Inflación desestacionalizada', u: '% m/m sin estacionalidad', s: ['ipc_sa_mensual', 'ipc_nucleo_sa_mensual'] },
+    { t: 'Inflación de 3 meses anualizada vs. interanual', u: '% anual', s: ['ipc_3m_anualizada', 'ipc_nucleo_3m_anualizada', 'ipc_interanual'],
+      desc: 'Si la anualizada de 3 meses está debajo de la interanual, la inflación viene bajando.' },
+    { t: 'Inflación interanual por categorías', u: '% i.a.', s: ['ipc_nucleo_ia', 'ipc_regulados_ia', 'ipc_estacionales_ia'] },
+    { t: 'Bienes y servicios', u: '% i.a.', s: ['ipc_bienes_ia', 'ipc_servicios_ia'],
+      desc: 'Los servicios suelen ir por encima cuando se corrigen tarifas y precios relativos atrasados.' },
   ]},
   { id: 'actividad', t: 'Actividad y empleo', intro: 'Nivel de actividad, mercado laboral, pobreza, ingresos y expectativas de los hogares.', charts: [
     { t: 'EMAE desestacionalizado', u: 'índice 2004=100', s: ['emae'], area: true },
     { t: 'EMAE, variación interanual', u: '% i.a.', s: ['emae_interanual'], bar: true, sign: true },
+    { t: 'EMAE: 3 meses contra 3 meses, anualizado', u: '% anualizado (sin estacionalidad)', s: ['emae_3m3m'], bar: true, sign: true,
+      desc: 'Promedio de los últimos 3 meses contra los 3 anteriores, llevado a un año. Anticipa los cambios de tendencia antes que la interanual.' },
     { t: 'Salario real', u: 'índice ene-2017=100', s: ['salario_real', 'ripte_real'] },
     { t: 'Desocupación', u: '% de la PEA', s: ['desempleo'], area: true },
     { t: 'Pobreza', u: '% de personas', s: ['pobreza'], area: true },
@@ -127,6 +148,7 @@ const SECCIONES = [
   { id: 'consumo', t: 'Consumo', intro: 'Consumo masivo, crédito a las familias y consumo privado de Cuentas Nacionales. Los patentamientos no están incluidos porque ACARA/SIOMAA no publica una serie con acceso automático.', charts: [
     { t: 'Ventas en supermercados y mayoristas (precios constantes)', u: '% i.a.', s: ['super_ia', 'mayoristas_ia'] },
     { t: 'Supermercados, serie desestacionalizada', u: 'índice 2017=100', s: ['super_desest'], area: true },
+    { t: 'Supermercados: 3 meses contra 3 meses, anualizado', u: '% anualizado (sin estacionalidad)', s: ['super_3m3m'], bar: true, sign: true },
     { t: 'Crédito al consumo real (personales + tarjetas)', u: '% i.a. real', s: ['credito_consumo_real_ia'], bar: true, sign: true },
     { t: 'Crédito al consumo, por tipo', u: 'millones de $', s: ['prest_personales', 'prest_tarjetas'], log: true },
     { t: 'Consumo privado real (Cuentas Nacionales)', u: '% i.a. real', s: ['consumo_privado_real_ia'], bar: true, sign: true },
@@ -145,6 +167,8 @@ const SECCIONES = [
     { t: 'ISAC, variación interanual', u: '% i.a.', s: ['isac_ia'], bar: true, sign: true },
     { t: 'IPI manufacturero desestacionalizado', u: 'índice 2004=100', s: ['ipi'], area: true },
     { t: 'IPI manufacturero, variación interanual', u: '% i.a.', s: ['ipi_ia'], bar: true, sign: true },
+    { t: 'Industria y construcción: 3 meses contra 3 meses, anualizado', u: '% anualizado (sin estacionalidad)', s: ['ipi_3m3m', 'isac_3m3m'],
+      desc: 'IPI con la serie desestacionalizada del INDEC; ISAC desestacionalizado en este dashboard.' },
     { t: 'Importaciones de bienes de capital', u: 'millones de USD', s: ['impo_bk'], bar: true },
     { t: 'Importaciones de bienes de capital, variación interanual', u: '% i.a.', s: ['impo_bk_ia'], bar: true, sign: true },
     { t: 'Inversión (FBCF) real', u: '% i.a. real', s: ['fbcf_real_ia'], bar: true, sign: true },
@@ -165,10 +189,23 @@ const SECCIONES = [
   ]},
   { id: 'fiscal', t: 'Fiscal', intro: 'Resultado del Sector Público Nacional no Financiero y recaudación, en términos reales.', charts: [
     { t: 'Resultado fiscal en pesos de hoy', u: 'millones de $ constantes', s: ['primario_real', 'financiero_real'], bar: true, wide: true },
+    { t: 'Resultado primario acumulado en el año', u: 'billones de $ corrientes', s: ['primario_acum_anio'], bar: true, sign: true,
+      desc: 'Se reinicia cada enero. Es la variable de la meta fiscal del acuerdo con el FMI (ver Programa y FMI).' },
     { t: 'Recaudación real', u: '% i.a. real', s: ['recaudacion_real_ia'], bar: true, sign: true },
+    { t: 'Recaudación real desestacionalizada', u: 'millones de $ constantes', s: ['recaudacion_real_sa'], area: true },
+    { t: 'Recaudación real: 3 meses contra 3 meses, anualizado', u: '% anualizado (sin estacionalidad)', s: ['recaudacion_3m3m'], bar: true, sign: true },
+  ]},
+  { id: 'deuda', t: 'Deuda', intro: 'Vencimientos de deuda en moneda extranjera de los próximos 12 meses, según la planilla de liquidez que el BCRA publica cada mes con el formato del FMI (dato de fin de mes, sale con unas 4 a 6 semanas de rezago). El perfil completo por año (2027, 2028, ...) solo se publica como gráfico en los informes de la Secretaría de Finanzas, sin datos descargables, por eso no está incluido.', charts: [
+    { t: 'Vencimientos en dólares del Gobierno, próximos 12 meses', u: 'millones de USD (capital + intereses), por plazo', s: ['nedd_gc_1m', 'nedd_gc_1a3m', 'nedd_gc_3a12m'], bar: true, stack: true, wide: true,
+      desc: 'Cada barra es la foto de un fin de mes: cuánto tiene que pagar el Gobierno en moneda extranjera en el mes siguiente, de 1 a 3 meses y de 3 a 12 meses.' },
+    { t: 'Capital e intereses, próximos 12 meses', u: 'millones de USD', s: ['nedd_gc_capital', 'nedd_gc_intereses'], bar: true, stack: true },
+    { t: 'Reservas netas vs. vencimientos del Gobierno a 12 meses', u: 'millones de USD', s: ['reservas_netas', 'venc_gc_12m'] },
+    { t: 'Cobertura: reservas netas / vencimientos a 12 meses', u: 'veces', s: ['cobertura_venc'], bar: true, sign: true },
+    { t: 'Pagos en dólares del BCRA, próximos 12 meses', u: 'millones de USD (repos, BOPREAL y préstamos)', s: ['venc_bcra_12m'], bar: true },
   ]},
   { id: 'externo', t: 'Sector externo', intro: 'Comercio de bienes y precios de los principales productos.', charts: [
     { t: 'Comercio exterior', u: 'millones de USD', s: ['exportaciones', 'importaciones', 'saldo_comercial'], wide: true },
+    { t: 'Comercio exterior desestacionalizado', u: 'millones de USD', s: ['expo_sa', 'impo_sa', 'saldo_sa'] },
     { t: 'Soja', u: 'USD por tonelada', s: ['soja'], area: true },
     { t: 'Petróleo Brent', u: 'USD por barril', s: ['petroleo'], area: true },
   ]},
@@ -178,8 +215,8 @@ const SECCIONES = [
 // [clave, sube_es_malo]
 const KPIS = [
   ['Cambiario y mercados', [['tc_mayorista', true], ['tc_mep', true], ['tc_blue', true], ['brecha_ccl', true], ['riesgo_pais', true], ['argt', false]]],
-  ['Reservas', [['reservas', false], ['reservas_netas', false]]],
-  ['Precios y tasas', [['ipc_mensual', true], ['ipc_interanual', true], ['rem_12m', true], ['tasa_pf_real', false], ['badlar', null]]],
+  ['Reservas y programa', [['reservas', false], ['reservas_netas', false], ['rin_fmi', false], ['compras_bcra_acum', false], ['banda_dist_techo', false]]],
+  ['Precios y tasas', [['ipc_mensual', true], ['ipc_nucleo_mensual', true], ['ipc_3m_anualizada', true], ['ipc_interanual', true], ['rem_12m', true], ['tasa_pf_real', false]]],
   ['Actividad, consumo e inversión', [['emae_interanual', false], ['super_ia', false], ['isac_ia', false], ['ipi_ia', false], ['salario_real', false], ['desempleo', true]]],
 ];
 const RANGOS = [['1M', 30], ['3M', 91], ['6M', 182], ['1A', 365], ['3A', 1095], ['5A', 1826], ['10A', 3652], ['Todo', 0]];
@@ -225,8 +262,8 @@ function baseOptions(f, days, logY, stacked) {
       legend: { display: false },
       tooltip: { backgroundColor: css('--tip'), titleColor: '#fff', bodyColor: '#e9eaec', padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true,
         titleFont: { weight: '600' }, bodyFont: { size: 12 },
-        callbacks: { title: it => it.length ? fFecha(f, it[0].raw.x) : '', label: it => ` ${it.dataset.label}: ${fmt(it.raw.y)}`,
-          labelColor: it => ({ borderColor: it.dataset.borderColor, backgroundColor: it.dataset.borderColor }) } },
+        callbacks: { title: it => it.length ? fFecha(f, it[0].raw.x) : '', label: it => ` ${it.dataset.label}: ${fmt(it.raw.v ?? it.raw.y)}`,
+          labelColor: it => ({ borderColor: it.dataset._col || it.dataset.borderColor, backgroundColor: it.dataset._col || it.dataset.borderColor }) } },
     },
     scales: {
       x: { type: 'time', stacked: !!stacked, time: { unit, tooltipFormat: 'dd/MM/yyyy', displayFormats: { day: 'dd/MM', week: 'dd/MM', month: 'MM/yyyy', quarter: 'MM/yyyy', year: 'yyyy' } },
@@ -238,6 +275,7 @@ function baseOptions(f, days, logY, stacked) {
   };
 }
 
+const cix = (def, k, i) => def.col && def.col[k] != null ? def.col[k] : i + 1;
 function datasetsFor(def, vista, days) {
   const keys = def.s.filter(k => serie(k, vista).a.length);
   if (!keys.length) return { keys, ds: [], f: 'mensual' };
@@ -245,22 +283,27 @@ function datasetsFor(def, vista, days) {
   let end = null; keys.forEach(k => { const a = serie(k, vista).a; const e = a[a.length - 1][0]; if (!end || e > end) end = e; });
   const from = days ? new Date(new Date(end) - days * 864e5) : null;
   const neg = S(2);
+  const capas = def.stack && !def.bar, acum = {};
   const ds = def.s.map((k, i) => {
     let a = serie(k, vista).a; if (!a.length) return null;
     if (from) a = a.filter(p => new Date(p[0]) >= from);
+    if (def.desde && vista === 'diario') a = a.filter(p => p[0] >= def.desde);
     if (!a.length) return null;
-    const col = S(i + 1), isBar = def.bar || k === 'saldo_comercial', single = def.s.length === 1;
-    const data = a.map(p => ({ x: p[0], y: p[1] }));
+    const col = S(cix(def, k, i)), isBar = def.bar || k === 'saldo_comercial', single = def.s.length === 1;
+    const data = capas ? a.map(p => { const y = (acum[p[0]] || 0) + p[1]; acum[p[0]] = y; return { x: p[0], y, v: p[1] }; })
+      : a.map(p => ({ x: p[0], y: p[1] }));
     const fillArea = (def.area && single) || def.stack;
     return {
       label: nameOf(k), data, type: isBar ? 'bar' : 'line', order: isBar ? 2 : 1,
-      borderColor: col, borderWidth: isBar ? 0 : (def.stack ? 1 : 2), tension: 0, spanGaps: true,
+      _col: col, borderColor: isBar && def.stack ? css('--surface-1') : col,
+      borderWidth: isBar ? (def.stack ? { top: 2 } : 0) : (def.stack ? 1 : 2), borderSkipped: false, tension: 0, spanGaps: true,
       backgroundColor: isBar ? (def.sign ? data.map(p => p.y < 0 ? neg : col) : col)
         : fillArea ? (c => c.chart.chartArea ? (def.stack ? col + 'bb' : gradient(c.chart.ctx, c.chart.chartArea, col)) : col + '22') : col,
-      fill: def.stack ? (i === 0 ? 'origin' : '-1') : (fillArea ? 'origin' : false),
+      fill: capas ? (i === 0 ? { target: 'origin', above: col + 'bb', below: 'transparent' } : '-1') : def.stack ? (i === 0 ? 'origin' : '-1') : (fillArea ? 'origin' : false),
       pointRadius: c => !isBar && !def.stack && c.dataIndex === data.length - 1 ? 3.5 : (data.length < 30 && !isBar ? 2.5 : 0),
       pointBackgroundColor: col, pointBorderColor: css('--surface-1'), pointBorderWidth: 1.5, pointHoverRadius: 4.5,
       borderRadius: isBar ? 3 : 0, barPercentage: 0.88, categoryPercentage: 0.9, maxBarThickness: 28,
+      borderDash: def.dashed && def.dashed.includes(k) ? [6, 4] : [],
     };
   }).filter(Boolean);
   return { keys, ds, f };
@@ -285,7 +328,7 @@ function card(container, def, vista, days, logOn) {
     head = `<div class="big">${fmt(p[1])}<small>${fFecha(f, p[0])}</small>${deltaChip(keys[0], a, null)}</div>`;
   } else if (keys.length) {
     head = '<div class="multi">' + def.s.map((k, i) => { const a = serie(k, vista).a; if (!a.length) return '';
-      const p = a[a.length - 1]; return `<span><i class="dot" style="background:${S(i + 1)}"></i>${nameOf(k)}: <b>${fmt(p[1])}</b> (${fFecha(serie(k, vista).f, p[0])})</span>`; }).join('') + '</div>';
+      const p = a[a.length - 1]; return `<span><i class="dot" style="background:${S(cix(def, k, i))}"></i>${nameOf(k)}: <b>${fmt(p[1])}</b> (${fFecha(serie(k, vista).f, p[0])})</span>`; }).join('') + '</div>';
   }
   const desc = def.desc || (def.s.length === 1 && CAT[def.s[0]] ? CAT[def.s[0]].descripcion : '');
   const csv = def.s.filter(k => CAT[k] && !CAT[k].derivada && keys.includes(k)).map(k => `<a href="data/series/${k}.csv" download>CSV${def.s.length > 1 ? ' ' + nameOf(k).split(' (')[0] : ''}</a>`).join('');
@@ -296,11 +339,11 @@ function card(container, def, vista, days, logOn) {
   container.appendChild(el);
   if (!ds.length) return;
   const canLog = logOn && def.log && ds.every(d => d.data.every(p => p.y > 0));
-  charts.push(new Chart(el.querySelector('canvas'), { type: 'line', data: { datasets: ds }, options: baseOptions(f, days, canLog, def.stack) }));
+  charts.push(new Chart(el.querySelector('canvas'), { type: 'line', data: { datasets: ds }, options: baseOptions(f, days, canLog, def.stack && def.bar) }));
   const tw = el.querySelector('.tw');
   el.querySelector('.tbl').onclick = e => {
     if (!tw.innerHTML) {
-      const rows = {}; ds.forEach((d, i) => d.data.forEach(p => { (rows[p.x] ??= [])[i] = p.y; }));
+      const rows = {}; ds.forEach((d, i) => d.data.forEach(p => { (rows[p.x] ??= [])[i] = p.v ?? p.y; }));
       const dates = Object.keys(rows).sort().reverse().slice(0, 60);
       tw.innerHTML = `<table><tr><th>Fecha</th>${ds.map(d => `<th>${d.label}</th>`).join('')}</tr>` +
         dates.map(d => `<tr><td>${fFecha(f, d)}</td>${ds.map((_, i) => `<td>${fmt(rows[d][i])}</td>`).join('')}</tr>`).join('') + '</table>';
@@ -337,30 +380,89 @@ function renderResumen(m) {
 
 function renderReservas(m) {
   const last = k => { const a = D.diario[k] || []; return a.length ? a[a.length - 1] : [null, null]; };
-  const [fd, rb] = last('reservas'), [, rn] = last('reservas_netas'), [, enc] = last('encajes_usd'), [, sw] = last('swap_china_usd'), [, ot] = last('otros_pasivos_usd');
+  const [fd, rb] = last('reservas'), [, rn] = last('reservas_netas'), [, enc] = last('encajes_usd'), [, sw] = last('swap_china_usd'), [, rp] = last('repos_usd'), [, ot] = last('otros_pasivos_usd');
+  const [, rf] = last('rin_fmi'), [, eff] = last('desembolsos_fmi_acum'), [, rfp] = last('rin_fmi_prog');
+  const P = D.programa || {}, nu = P.nedd_ultima;
+  const fut = (D.mensual.futuros_neta || []).slice(-1)[0];
   const pas = (D.pasivos || []).map(p => `<li>${p[0]}: USD ${fmt(p[3])} M desde ${fdate(p[1])}${p[2] ? ' hasta ' + fdate(p[2]) : ''}</li>`).join('');
-  m.innerHTML = `<p class="intro">Las reservas brutas son todos los activos externos del BCRA. Las netas descuentan lo que no es del BCRA o tiene que devolver en el corto plazo: miden la capacidad real de intervenir en el mercado de cambios.</p>
-  <div class="box"><h3>Criterio de cálculo de las reservas netas</h3>
-    <span class="eq">Reservas netas = Reservas brutas − Encajes en dólares − Swap con China − Otros pasivos de corto plazo en moneda extranjera</span>
+  m.innerHTML = `<p class="intro">Las reservas brutas son todos los activos externos del BCRA. Las netas descuentan lo que no es del BCRA o tiene que devolver en el corto plazo: miden la capacidad real de intervenir en el mercado de cambios. El criterio del FMI además descuenta lo que el Tesoro le debe al FMI por el acuerdo de 2025.</p>
+  <div class="box"><h3>Reservas netas: criterio propio y criterio FMI</h3>
+    <span class="eq">Reservas netas = Brutas − Encajes − Swap con China − Repos y pagos del BCRA a 12 meses − Otros swaps<br>RIN criterio FMI ≈ Reservas netas + Repos de plazo original mayor a un año − Desembolsos del FMI del acuerdo de 2025</span>
     <table>
       <tr><td>Reservas brutas (${fd ? fdate(fd) : ''})</td><td class="r"><b>${fmt(rb)}</b></td></tr>
-      <tr><td>− Encajes en dólares de los bancos (estimados)</td><td class="r">${fmt(enc)}</td></tr>
+      <tr><td>− Encajes: dólares de los bancos depositados en el BCRA</td><td class="r">${fmt(enc)}</td></tr>
       <tr><td>− Swap con China (130.000 M de yuanes al tipo de cambio del día)</td><td class="r">${fmt(sw)}</td></tr>
-      <tr><td>− Otros pasivos de corto plazo</td><td class="r">${fmt(ot)}</td></tr>
-      <tr><td><b>= Reservas netas</b></td><td class="r"><b>${fmt(rn)}</b></td></tr>
+      <tr><td>− Repos y otros pagos del BCRA en dólares que vencen en 12 meses</td><td class="r">${fmt(rp)}</td></tr>
+      ${ot ? `<tr><td>− Otros swaps (por ejemplo, el del Tesoro de EE.UU.)</td><td class="r">${fmt(ot)}</td></tr>` : ''}
+      <tr><td><b>= Reservas netas (criterio propio)</b></td><td class="r"><b>${fmt(rn)}</b></td></tr>
+      <tr><td>+ Repos (el FMI solo resta deudas con plazo original menor a un año)</td><td class="r">${fmt(rp)}</td></tr>
+      <tr><td>− Desembolsos del FMI del acuerdo de 2025</td><td class="r">${fmt(eff)}</td></tr>
+      <tr><td><b>= RIN criterio FMI (aproximación)</b></td><td class="r"><b>${fmt(rf)}</b></td></tr>
+      <tr><td>RIN criterio FMI con el oro al precio del 31/12/2025</td><td class="r">${fmt(rfp)}</td></tr>
+      ${fut ? `<tr><td>Posición neta del BCRA en futuros de dólar (${fmonth(fut[0])})</td><td class="r">${fmt(fut[1])}</td></tr>` : ''}
     </table>
     <div style="color:var(--text-secondary)">En millones de USD.
-    <p style="margin:6px 0"><b>Encajes:</b> son dólares de los ahorristas que los bancos depositan en el BCRA; cuentan en las brutas pero no son del BCRA. El BCRA no publica el stock en su API, así que se estima como el 40% de los depósitos privados en dólares (supuesto ajustable) y se actualiza día a día con la “variación de reservas por efectivo mínimo”.</p>
-    <p style="margin:6px 0"><b>Swap con China:</b> se descuenta completo porque no es de libre disponibilidad.</p>
-    <p style="margin:6px 0"><b>Otros pasivos de corto plazo</b> cargados:</p><ul style="margin:4px 0">${pas || '<li>ninguno</li>'}</ul>
-    <p style="margin:6px 0">No se restan los préstamos del FMI ni los BOPREAL, porque vencen a más de un año. El criterio del FMI sí descuenta sus préstamos, así que da un número más bajo. Es una estimación propia, no un dato oficial: los supuestos están en <code>scripts/reservas_netas.py</code> y conviene revisarlos cuando hay nuevos repos o swaps.</p></div></div>`;
+    <p><b>De dónde salen los pasivos:</b> de la <i>Planilla de Reservas Internacionales y Liquidez en Moneda Extranjera</i> que el BCRA publica cada mes con el formato del FMI${nu ? ` (última disponible: ${fdate(nu)})` : ''}. Repos y swaps se toman de la planilla y se mantienen hasta la siguiente; el swap con China se valúa con el yuan del día.</p>
+    <p><b>Encajes:</b> el BCRA publica cada día cuánto cambian las reservas por “efectivo mínimo” (los dólares que los bancos depositan o retiran del BCRA). Ese flujo acumulado da la serie diaria, y el nivel se ancla a la planilla. Como la planilla junta encajes y depósitos del Tesoro, se ancla en el mes de cada año en que esos depósitos son mínimos. La serie empieza en enero de 2014, con la primera planilla disponible.</p>
+    <p><b>Qué no se resta:</b> los depósitos en dólares del Tesoro en el BCRA (son reservas del sector público y el FMI también las cuenta) y los BOPREAL y repos que vencen a más de 12 meses (están en la sección Deuda). Por eso las netas saltaron en julio de 2026, cuando el BCRA extendió sus repos hasta 2028.</p>
+    <p><b>Criterio FMI:</b> resta las deudas en moneda extranjera con plazo original menor a un año y los desembolsos del programa vigente. Los repos del BCRA de 2025 y 2026 se tomaron a más de un año, así que no se restan. La aproximación no aplica los “ajustadores” del programa ni todos los tipos de cambio fijos del FMI; la versión con el oro al precio de fin de 2025 se acerca más a cómo se mide la meta de 2026.</p>
+    <p><b>Futuros:</b> los contratos de dólar futuro del BCRA se liquidan en pesos, así que no cambian las reservas; una posición vendida grande es un compromiso que se paga con emisión si el dólar sube.</p>
+    ${pas ? `<p><b>Ajustes manuales cargados</b> (pasivos nuevos que todavía no están en la planilla):</p><ul>${pas}</ul>` : ''}
+    <p>Supuestos en <code>scripts/reservas_netas.py</code> y desembolsos del FMI en <code>scripts/programa.py</code>.</p></div></div>`;
   const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
   const r = st.rango[st.vista];
-  card(g, { t: 'Reservas brutas y netas', u: 'millones de USD', s: ['reservas', 'reservas_netas'], wide: true }, st.vista, r, st.log);
-  card(g, { t: 'De las brutas a las netas', u: 'millones de USD (capas apiladas)', s: ['reservas_netas', 'encajes_usd', 'swap_china_usd', 'otros_pasivos_usd'], stack: true, wide: true,
-    desc: 'Las cuatro capas suman las reservas brutas. Cuando las netas son negativas, la capa azul queda por debajo de cero.' }, st.vista, r, st.log);
+  card(g, { t: 'Reservas brutas, netas y criterio FMI', u: 'millones de USD', s: ['reservas', 'reservas_netas', 'rin_fmi'], wide: true }, st.vista, r, st.log);
+  card(g, { t: 'De las brutas a las netas', u: 'millones de USD (capas apiladas)', s: ['reservas_netas', 'encajes_usd', 'swap_china_usd', 'repos_usd', 'otros_pasivos_usd'], stack: true, wide: true,
+    desc: 'Las capas suman las reservas brutas. Cuando las netas son negativas, los pasivos superan a las brutas y la capa de encajes baja de cero.' }, st.vista, r, st.log);
+  card(g, { t: 'Posición del BCRA en futuros de dólar', u: 'millones de USD, fin de mes (negativo = vendido)', s: ['futuros_neta'], bar: true, sign: true,
+    desc: 'Sección IV de la planilla del BCRA: futuros y forwards de dólar que se liquidan en pesos.' }, st.vista, r, st.log);
+  card(g, { t: 'RIN criterio FMI ajustadas por futuros', u: 'millones de USD, fin de mes', s: ['rin_fmi', 'rin_fmi_con_futuros'] }, 'mensual', r, st.log);
+  card(g, { t: 'Compras de divisas del BCRA', u: st.vista === 'diario' ? 'millones de USD por día' : 'millones de USD por mes', s: ['compras_bcra'], bar: true, sign: true }, st.vista, r, st.log);
   card(g, { t: 'Depósitos en dólares del sector privado', u: 'millones de USD', s: ['depositos_usd_usd'], area: true }, st.vista, r, st.log);
   card(g, { t: 'Formación de activos externos del sector privado (FAE)', u: 'millones de USD por mes (negativo = compra neta)', s: ['fae_privado'], bar: true, sign: true }, st.vista, r, st.log);
+}
+
+function renderPrograma(m) {
+  const P = D.programa || {};
+  const last = k => { const a = serie(k, 'diario').a; return a.length ? a[a.length - 1] : [null, null]; };
+  const est = e => e === 'cumplida' ? '<span class="st cumplida">✓ Cumplida</span>' : e === 'incumplida' ? '<span class="st incumplida">✕ Incumplida</span>' : '<span class="st curso">◷ En curso</span>';
+  const res = mt => {
+    if (!mt.seguimiento) return mt.resultado || '–';
+    if (mt.valor == null) return 'Sin dato todavía';
+    const f = mt.fecha_dato, cuando = CAT[mt.seguimiento] && CAT[mt.seguimiento].frecuencia === 'M' ? fmonth(f) : fdate(f);
+    if (mt.seguimiento === 'rin_fmi_var') return `Seguimiento propio: <b>${mt.valor > 0 ? '+' : ''}${fmt(mt.valor)}</b> M USD al ${cuando} (${fmt(mt.valor / (P.rin_objetivo || 1) * 100, 0)}% de la meta)`;
+    if (mt.seguimiento === 'primario_acum_anio') return `Seguimiento propio: <b>$ ${fmt(mt.valor, 2)}</b> billones acumulados a ${cuando} (${fmt(mt.valor / (P.primario_objetivo || 16.26) * 100, 0)}% de la meta anual)`;
+    return `<b>${fmt(mt.valor)}</b> ${unitOf(mt.seguimiento)} (${cuando})`;
+  };
+  const filas = (P.metas || []).map(mt => `<tr><td>${mt.meta}</td><td>${mt.periodo}</td><td>${mt.objetivo}</td><td>${res(mt)}</td><td>${est(mt.estado)}</td><td class="fu">${mt.fuente}</td></tr>`).join('');
+  const des = (P.desembolsos || []).map(x => `<li>${fdate(x[0])}: USD ${fmt(x[1])} M (${x[2]})</li>`).join('');
+  const [fb, techo] = last('banda_techo'), [, piso] = last('banda_piso'), [, may] = last('tc_mayorista'), [, dt] = last('banda_dist_techo'), [fc, comp] = last('compras_bcra_acum');
+  const co = P.compras_objetivo || {};
+  m.innerHTML = `<p class="intro">Seguimiento del acuerdo con el FMI y del programa monetario y cambiario del BCRA. Las metas y sus resultados oficiales se cargan a mano desde los informes del FMI (<code>scripts/programa.py</code>); el seguimiento de las metas en curso se calcula acá con los datos del dashboard y es una aproximación.</p>
+  <h2 class="sec">Metas del acuerdo con el FMI</h2>
+  <div class="tblwrap"><table class="metas"><tr><th>Meta</th><th>Fecha</th><th>Objetivo</th><th>Resultado</th><th>Estado</th><th>Fuente</th></tr>${filas}</table></div>
+  <div class="box"><h3>Cómo se sigue la meta de reservas</h3>
+    <p>La meta de 2026 es que las reservas internacionales netas (RIN) suban al menos USD ${fmt(P.rin_objetivo)} M desde el ${P.rin_base ? fdate(P.rin_base) : ''}, medidas con el criterio del FMI y a tipos de cambio del programa. El seguimiento usa las RIN criterio FMI de la sección Reservas con el oro al precio de fin de 2025, para que la suba o baja del oro no cuente. No incluye los ajustadores del programa (por ejemplo, por emisiones de deuda o desembolsos de otros organismos), así que puede diferir del cálculo oficial.</p>
+    <p>Desembolsos del acuerdo de 2025 que se restan:</p><ul>${des}</ul></div>
+  <h2 class="sec">Programa cambiario y monetario</h2>
+  <div class="box"><h3>Bandas cambiarias</h3><p>${P.bandas_texto || ''}</p>
+    <table><tr><td>Techo de la banda (${fb ? fdate(fb) : ''})</td><td class="r"><b>${fmt(techo)}</b></td></tr>
+    <tr><td>Dólar mayorista</td><td class="r"><b>${fmt(may)}</b></td></tr>
+    <tr><td>Piso de la banda</td><td class="r"><b>${fmt(piso)}</b></td></tr>
+    <tr><td>Margen hasta el techo</td><td class="r"><b>${fmt(dt, 1)}%</b></td></tr>
+    <tr><td>Compras del BCRA en el año (${fc ? fdate(fc) : ''})</td><td class="r"><b>USD ${fmt(comp)} M</b></td></tr>
+    <tr><td>Programa de compras 2026 del BCRA</td><td class="r">USD ${fmt(co.base)} M (escenario base) a ${fmt(co.alto)} M</td></tr></table></div>`;
+  const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
+  const r = st.rango[st.vista];
+  card(g, { t: 'Dólar mayorista y bandas cambiarias', u: '$ por USD', s: ['tc_mayorista', 'banda_techo', 'banda_piso', 'tc_mep'], col: { banda_piso: 2 }, dashed: ['banda_techo', 'banda_piso'], wide: true,
+    desc: 'Líneas punteadas: techo y piso de la banda. Abril a diciembre de 2025 calculados con la regla de ±1% mensual; desde 2026, valores oficiales del BCRA.' }, st.vista, r, st.log);
+  card(g, { t: 'Margen del dólar mayorista hasta el techo', u: '% que puede subir antes de que el BCRA venda', s: ['banda_dist_techo'], area: true }, st.vista, r, st.log);
+  const anio = (last('compras_bcra_acum')[0] || '').slice(0, 4);
+  card(g, { t: 'Compras del BCRA acumuladas en el año', u: `millones de USD${st.vista === 'diario' ? ' (' + anio + ')' : ', fin de cada mes'}`, s: ['compras_bcra_acum'], area: true, desde: anio + '-01-01' }, st.vista, r, st.log);
+  card(g, { t: 'Meta de reservas: variación de las RIN desde fin de 2025', u: 'millones de USD (criterio FMI, oro a precio del programa)', s: ['rin_fmi_var', 'meta_rin'], dashed: ['meta_rin'], col: { meta_rin: 8 }, wide: true,
+    desc: 'La línea punteada es la meta para diciembre. Seguimiento propio, sin los ajustadores del programa.' }, st.vista, r, st.log);
+  card(g, { t: 'Meta fiscal: resultado primario acumulado en el año', u: `billones de $ (meta anual: $ ${fmt(P.primario_objetivo, 2)} billones)`, s: ['primario_acum_anio'], bar: true, sign: true }, st.vista, r, st.log);
+  card(g, { t: 'Compras de divisas del BCRA', u: st.vista === 'diario' ? 'millones de USD por día' : 'millones de USD por mes', s: ['compras_bcra'], bar: true, sign: true }, st.vista, r, st.log);
 }
 
 function renderDatos(m) {
@@ -379,7 +481,8 @@ function renderGuia(m) {
   const mm = location.hostname.match(/^([^.]+)\.github\.io$/);
   const link = mm ? `https://github.com/${mm[1]}/${location.pathname.split('/')[1]}/blob/main/GUIA.md` : 'GUIA.md';
   m.innerHTML = `<div class="prose"><h2>Cómo usar el dashboard</h2>
-  <p><b>Secciones:</b> cada pestaña junta un tema: cambiario, reservas, precios, actividad, consumo, ahorro, inversión real, inversión financiera, dinero y tasas, fiscal y sector externo.</p>
+  <p><b>Secciones:</b> cada pestaña junta un tema: cambiario, reservas (con el criterio del FMI y los futuros), programa y FMI (metas del acuerdo, bandas y compras del BCRA), precios (núcleo, regulados, desestacionalizada), actividad, consumo, ahorro, inversión real, inversión financiera, dinero y tasas, fiscal, deuda (vencimientos en dólares) y sector externo.</p>
+  <p><b>Desestacionalización y tasas anualizadas:</b> las series “s.e.” no tienen el efecto de la época del año (se ajustan con X-13ARIMA-SEATS, como hace el INDEC). “3 meses contra 3 meses, anualizado” compara el promedio de los últimos tres meses con los tres anteriores y lo lleva a un año: muestra los cambios de tendencia antes que la variación interanual.</p>
   <p><b>Vista diaria o mensual:</b> en la diaria, las variables de mercado se ven día a día. En la mensual se ven como promedio del mes (o fin de mes en los stocks, como reservas o depósitos). Las series mensuales, trimestrales y semestrales se ven igual en las dos vistas: la etiqueta arriba a la derecha de cada gráfico indica la frecuencia.</p>
   <p><b>Período y escala logarítmica:</b> los botones recortan todos los gráficos de la sección. La escala log sirve para series en pesos de muchos años: misma pendiente = misma tasa de crecimiento.</p>
   <p><b>En cada gráfico:</b> pasá el mouse para ver la fecha y todos los valores. <b>Ver tabla</b> muestra los últimos datos y <b>CSV</b> baja la serie completa. En las barras de variaciones, azul es positivo y naranja negativo.</p>
@@ -395,6 +498,7 @@ function renderTab() {
   if (st.tab === 'datos') return renderDatos(m);
   if (st.tab === 'guia') return renderGuia(m);
   if (sec.special === 'reservas') return renderReservas(m);
+  if (sec.special === 'programa') return renderPrograma(m);
   m.innerHTML = `<p class="intro">${sec.intro || ''}</p>`;
   const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
   sec.charts.forEach(def => card(g, def, st.vista, st.rango[st.vista], st.log));

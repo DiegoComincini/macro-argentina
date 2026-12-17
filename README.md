@@ -62,11 +62,24 @@ O pedíselo a Claude en el proyecto: es un cambio chico.
 ## Estructura
 
 ```
-scripts/fetch.py          descarga, cálculo de derivadas y armado de archivos
-scripts/indicadores.py    catálogo de variables (fuente, ID, unidad, descripción)
-scripts/reservas_netas.py supuestos del cálculo de reservas netas (encajes, swap, repos)
-scripts/discover.py       herramienta para buscar IDs de series
-docs/index.html           el dashboard (GitHub Pages)
-docs/data/                los datos (CSV y JSON)
-.github/workflows/        las tareas automáticas
+scripts/fetch.py             descarga, cálculo de derivadas y armado de archivos
+scripts/indicadores.py       catálogo de variables (fuente, ID, unidad, descripción)
+scripts/reservas_netas.py    criterio y supuestos de las reservas netas (encajes, swap, repos)
+scripts/nedd.py              lee la planilla mensual de reservas y liquidez del BCRA (PDF, formato FMI)
+scripts/desestacionalizar.py X-13ARIMA-SEATS (con STL de respaldo) y tasas 3m/3m anualizadas
+scripts/programa.py          metas y desembolsos del FMI, objetivos del programa (se carga a mano)
+scripts/discover.py          herramienta para buscar IDs de series
+docs/index.html              el dashboard (GitHub Pages)
+docs/data/                   los datos (CSV y JSON); nedd.csv guarda las planillas ya leídas
+.github/workflows/           las tareas automáticas
 ```
+
+## Qué hay que actualizar a mano
+
+Casi todo se actualiza solo. Lo único manual está en `scripts/programa.py` y conviene revisarlo después de cada revisión del acuerdo con el FMI (unos minutos):
+
+- `DESEMBOLSOS_FMI`: agregar una fila con la fecha y el monto de cada desembolso nuevo.
+- `METAS_FMI`: cargar el resultado oficial y el estado de cada meta, y sumar las metas nuevas.
+- `RIN_OBJETIVO_2026`, `PRIMARIO_OBJETIVO_2026`, `COMPRAS_BCRA_2026`: objetivos del año (cambiarlos en enero de 2027).
+
+Si el BCRA toma un repo u otro pasivo en el mes, se puede cargar en `OTROS_PASIVOS` de `scripts/reservas_netas.py` hasta que salga la planilla mensual. O pedíselo a Claude en el proyecto.
