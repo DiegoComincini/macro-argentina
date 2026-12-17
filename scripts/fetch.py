@@ -126,12 +126,79 @@ def src_yahoo(ticker: str, factor: float = 1.0) -> pd.Series:
     return s[s.index >= START]
 
 
+def src_merval(_=None) -> pd.Series:
+    """Merval: historia de datos.gob.ar (hasta 2024) completada con Yahoo Finance."""
+    partes = []
+    for f in (lambda: src_yahoo("^MERV"), lambda: src_datosgob("169.1_MALVAL_0_0_6")):
+        try:
+            partes.append(f())
+        except Exception as e:  # noqa: BLE001
+            print(f"    merval: {e}")
+    if not partes:
+        raise RuntimeError("Merval sin datos")
+    s = partes[0]
+    for p in partes[1:]:
+        s = s.combine_first(p)
+    return s.sort_index()
+
+
+def src_bono(ticker: str) -> pd.Series:
+    j = get(f"https://data912.com/historical/bonds/{ticker}").json()
+    return pd.Series({pd.Timestamp(x["date"]): x["c"] for x in j}, dtype="float64").sort_index()
+
+
+def src_fci(_=None) -> pd.Series:
+    """Patrimonio de FCI money market en pesos (millones).
+    Hasta jul-2024: serie mensual de datos.gob.ar. Desde ago-2024: suma de los fondos
+    publicados por argentinadatos (fin de cada mes y último día disponible)."""
+    old = load_old("fci_mm")
+    out = {}
+    try:
+        out.update(src_datosgob("171.3_FMERCADERO_0_0_18").to_dict())
+    except Exception as e:  # noqa: BLE001
+        print(f"    fci datos.gob.ar: {e}")
+
+    def total(lista):
+        pesos = [x for x in lista if not any(w in x["fondo"].lower() for w in ("dólar", "dolar", "usd", "u$s"))]
+        vals = [x.get("patrimonio") or 0 for x in pesos]
+        return sum(vals) / 1e6 if vals else None
+
+    base = "https://api.argentinadatos.com/v1/finanzas/fci/mercadoDinero"
+    hoy = pd.Timestamp.today().normalize()
+    for fin_mes in pd.date_range("2024-08-31", hoy, freq="ME"):
+        if any(abs((d - fin_mes).days) <= 6 for d in old.index[old.index >= "2024-08-01"]):
+            continue
+        for k in range(6):
+            d = fin_mes - pd.Timedelta(days=k)
+            try:
+                lista = get(f"{base}/{d:%Y/%m/%d}", tries=1).json()
+            except Exception:  # noqa: BLE001
+                lista = []
+            v = total(lista) if isinstance(lista, list) else None
+            if v:
+                out[d] = v
+                break
+    try:
+        lista = get(f"{base}/ultimo").json()
+        v = total(lista)
+        if v:
+            out[pd.Timestamp(lista[0]["fecha"])] = v
+    except Exception as e:  # noqa: BLE001
+        print(f"    fci último: {e}")
+    if not out:
+        raise RuntimeError("FCI sin datos")
+    return pd.Series(out, dtype="float64").sort_index()
+
+
 SOURCES = {
     "datosgob": src_datosgob,
     "bcra": src_bcra,
     "dolar": src_dolar,
     "riesgo": src_riesgo_pais,
     "yahoo": src_yahoo,
+    "merval": src_merval,
+    "bono": src_bono,
+    "fci": src_fci,
 }
 
 # ---------------------------------------------------------------- catálogo
@@ -159,6 +226,8 @@ def to_month(s: pd.Series, how: str = "mean") -> pd.Series:
     if s.empty:
         return s
     g = s.resample("MS")
+    if how == "sum":
+        return g.sum(min_count=1).dropna()
     return (g.last() if how == "last" else g.mean()).dropna()
 
 
@@ -265,6 +334,111 @@ def derive(data: dict[str, pd.Series]):
     if not emae_o.empty:
         e = to_month(emae_o, "last")
         m["emae_interanual"] = (e.pct_change(12) * 100).dropna()
+
+    extra_d, extra_m = derive_ampliado(data)
+    d.update(extra_d)
+    m.update(extra_m)
+    return d, m
+
+
+def derive_ampliado(data):
+    """Consumo, ahorro, inversión, mercados y reservas netas."""
+    import reservas_netas as rn
+
+    d, m = {}, {}
+    E = pd.Series(dtype=float)
+    g = lambda k: data.get(k, E)  # noqa: E731
+    ipc = to_month(g("ipc"), "last")
+
+    def ia(x):
+        return (x.pct_change(12) * 100).dropna()
+
+    def real(x_m):
+        """Serie mensual en pesos corrientes -> pesos del último mes con IPC."""
+        if ipc.empty or x_m.empty:
+            return E
+        return (x_m * ipc.iloc[-1] / ipc.reindex(x_m.index)).dropna()
+
+    def real_q(x_q):
+        """Serie trimestral nominal -> variación interanual real (deflactada con IPC promedio del trimestre)."""
+        if ipc.empty or x_q.empty:
+            return E
+        ipc_q = ipc.resample("QS").mean()
+        r = (x_q.resample("QS").last() / ipc_q).dropna()
+        return (r.pct_change(4) * 100).dropna()
+
+    # ---- Consumo
+    for k, nk in (("super_const", "super_ia"), ("mayoristas_const", "mayoristas_ia")):
+        if not g(k).empty:
+            m[nk] = ia(to_month(g(k), "last"))
+    if not g("prest_personales").empty and not g("prest_tarjetas").empty:
+        cons = (g("prest_personales") + g("prest_tarjetas").reindex(g("prest_personales").index, method="ffill")).dropna()
+        d["credito_consumo"] = cons
+        m["credito_consumo_real_ia"] = ia(real(to_month(cons, "last")))
+    if not g("consumo_privado").empty:
+        m["consumo_privado_real_ia"] = real_q(g("consumo_privado"))
+
+    # ---- Ahorro
+    if not g("pf_privado_tradicional").empty:
+        pf = g("pf_privado_tradicional").add(g("pf_privado_uva"), fill_value=0)
+        d["pf_privado"] = pf
+        m["pf_privado_real"] = real(to_month(pf, "last"))
+        m["pf_privado_real_ia"] = ia(m["pf_privado_real"])
+    rem = to_month(g("rem_12m"), "last")
+    if not g("tasa_pf").empty and not rem.empty:
+        tea = ((1 + to_month(g("tasa_pf")) / 100 * 30 / 365) ** (365 / 30) - 1) * 100
+        d["tasa_pf_tea"] = (((1 + g("tasa_pf") / 100 * 30 / 365) ** (365 / 30) - 1) * 100).dropna()
+        m["tasa_pf_real"] = (((1 + tea / 100) / (1 + rem / 100) - 1) * 100).dropna()
+    if not g("fci_mm").empty:
+        m["fci_mm_real"] = real(to_month(g("fci_mm"), "last"))
+    if not g("ahorro_nacional").empty:
+        m["ahorro_nacional_real_ia"] = real_q(g("ahorro_nacional"))
+
+    # ---- Inversión real
+    for k, nk in (("isac", "isac_ia"), ("ipi_original", "ipi_ia"), ("impo_bk", "impo_bk_ia")):
+        if not g(k).empty:
+            m[nk] = ia(to_month(g(k), "last"))
+    if not g("fbcf").empty:
+        m["fbcf_real_ia"] = real_q(g("fbcf"))
+
+    # Participaciones en el ingreso (suma móvil de 4 trimestres, sin estacionalidad)
+    ing = g("ingreso_disponible")
+    if not ing.empty:
+        ing4 = ing.resample("QS").last().rolling(4).sum()
+        for k, nk in (("consumo_privado", "consumo_pct_ingreso"), ("fbcf", "inversion_pct_ingreso"), ("ahorro_nacional", "ahorro_pct_ingreso")):
+            if not g(k).empty:
+                m[nk] = (g(k).resample("QS").last().rolling(4).sum() / ing4 * 100).dropna()
+
+    # ---- Inversión financiera
+    ccl, mep = g("tc_ccl"), g("tc_mep")
+    if not g("merval").empty and not ccl.empty:
+        d["merval_ccl"] = (g("merval") / ccl.reindex(g("merval").index, method="ffill")).dropna()
+    if not g("gd30").empty and not ccl.empty:
+        d["gd30_usd"] = (g("gd30") / ccl.reindex(g("gd30").index, method="ffill")).dropna()
+    if not g("al30").empty and not mep.empty:
+        d["al30_usd"] = (g("al30") / mep.reindex(g("al30").index, method="ffill")).dropna()
+    if not g("prest_hipotecarios").empty:
+        m["hipotecarios_real_ia"] = ia(real(to_month(g("prest_hipotecarios"), "last")))
+
+    # ---- Reservas netas
+    res = g("reservas")
+    if not res.empty:
+        idx = res.index
+        enc = g("var_res_encajes").sort_index().cumsum()
+        enc = enc.reindex(idx.union(enc.index)).ffill().reindex(idx).fillna(0)
+        cny = g("usdcny")
+        swap = pd.Series(0.0, index=idx)
+        if not cny.empty:
+            cny = cny.reindex(idx.union(cny.index)).ffill().bfill().reindex(idx)
+            swap = (rn.SWAP_CHINA_CNY / cny).where(idx >= rn.SWAP_CHINA_DESDE, 0.0)
+        otros = pd.Series(0.0, index=idx)
+        for _, desde, hasta, monto in rn.OTROS_PASIVOS:
+            mask = (idx >= pd.Timestamp(desde)) & ((idx < pd.Timestamp(hasta)) if hasta else True)
+            otros = otros + pd.Series(mask * monto, index=idx)
+        d["encajes_usd"] = enc
+        d["swap_china_usd"] = swap
+        d["otros_pasivos_usd"] = otros
+        d["reservas_netas"] = (res - enc - swap - otros).dropna()
     return d, m
 
 
@@ -282,6 +456,33 @@ DERIVADAS = {
     "primario_real": ("Resultado primario SPN, en pesos del último mes", "millones de $ constantes", "M", "Fiscal"),
     "financiero_real": ("Resultado financiero SPN, en pesos del último mes", "millones de $ constantes", "M", "Fiscal"),
     "recaudacion_real_ia": ("Recaudación real, variación interanual", "% i.a. real", "M", "Fiscal"),
+    "super_ia": ("Ventas en supermercados (precios constantes), variación interanual", "% i.a.", "M", "Consumo"),
+    "mayoristas_ia": ("Ventas en mayoristas (precios constantes), variación interanual", "% i.a.", "M", "Consumo"),
+    "credito_consumo": ("Crédito al consumo (personales + tarjetas)", "millones de $", "D", "Consumo"),
+    "credito_consumo_real_ia": ("Crédito al consumo real, variación interanual", "% i.a. real", "M", "Consumo"),
+    "consumo_privado_real_ia": ("Consumo privado real, variación interanual (deflactado con IPC)", "% i.a. real", "Q", "Consumo"),
+    "pf_privado": ("Plazos fijos del sector privado (total)", "millones de $", "D", "Ahorro"),
+    "pf_privado_real": ("Plazos fijos privados en pesos de hoy", "millones de $ constantes", "M", "Ahorro"),
+    "pf_privado_real_ia": ("Plazos fijos privados reales, variación interanual", "% i.a. real", "M", "Ahorro"),
+    "tasa_pf_tea": ("Tasa de plazo fijo 30 días, efectiva anual", "% TEA", "D", "Ahorro"),
+    "tasa_pf_real": ("Tasa real de plazo fijo ex ante (TEA vs. inflación esperada REM)", "% anual", "M", "Ahorro"),
+    "fci_mm_real": ("FCI money market en pesos de hoy", "millones de $ constantes", "M", "Ahorro"),
+    "ahorro_nacional_real_ia": ("Ahorro nacional bruto real, variación interanual", "% i.a. real", "Q", "Ahorro"),
+    "consumo_pct_ingreso": ("Consumo privado, % del ingreso nacional disponible (últimos 4 trimestres)", "% del ingreso", "Q", "Consumo"),
+    "inversion_pct_ingreso": ("Inversión (FBCF), % del ingreso nacional disponible (últimos 4 trimestres)", "% del ingreso", "Q", "Inversión real"),
+    "ahorro_pct_ingreso": ("Tasa de ahorro nacional, % del ingreso disponible (últimos 4 trimestres)", "% del ingreso", "Q", "Ahorro"),
+    "isac_ia": ("ISAC, variación interanual", "% i.a.", "M", "Inversión real"),
+    "ipi_ia": ("IPI manufacturero, variación interanual", "% i.a.", "M", "Inversión real"),
+    "impo_bk_ia": ("Importaciones de bienes de capital, variación interanual", "% i.a.", "M", "Inversión real"),
+    "fbcf_real_ia": ("Inversión (FBCF) real, variación interanual (deflactada con IPC)", "% i.a. real", "Q", "Inversión real"),
+    "merval_ccl": ("Merval en dólares CCL", "USD", "D", "Inversión financiera"),
+    "gd30_usd": ("GD30 en dólares (precio en pesos / CCL)", "USD por 100 VN", "D", "Inversión financiera"),
+    "al30_usd": ("AL30 en dólares (precio en pesos / MEP)", "USD por 100 VN", "D", "Inversión financiera"),
+    "hipotecarios_real_ia": ("Préstamos hipotecarios reales, variación interanual", "% i.a. real", "M", "Inversión financiera"),
+    "encajes_usd": ("Encajes en dólares (estimados)", "millones de USD", "D", "Reservas"),
+    "swap_china_usd": ("Swap con China valuado en dólares", "millones de USD", "D", "Reservas"),
+    "otros_pasivos_usd": ("Otros pasivos de corto plazo (repos)", "millones de USD", "D", "Reservas"),
+    "reservas_netas": ("Reservas netas (estimación propia)", "millones de USD", "D", "Reservas"),
     "base_monetaria_ia": ("Base monetaria, variación interanual", "% i.a.", "M", "Monetario"),
     "m2_ia": ("M2, variación interanual", "% i.a.", "M", "Monetario"),
     "depositos_ia": ("Depósitos, variación interanual", "% i.a.", "M", "Financiero"),
@@ -322,7 +523,7 @@ def build_outputs(data, status, d_der, m_der):
         })
         if freq == "D":
             daily[k] = s
-            monthly[k] = to_month(s)
+            monthly[k] = to_month(s, "mean" if k.startswith(("brecha", "merval", "gd30", "al30", "tasa")) else "last")
         else:
             monthly[k] = s
 
