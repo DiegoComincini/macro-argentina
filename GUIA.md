@@ -4,9 +4,11 @@ Esta guía explica qué mide cada variable, cómo leer sus gráficos y cómo se 
 
 ## 1. Cómo está organizado
 
-- **Resumen:** último dato de las variables clave, con el cambio contra el dato anterior. Rojo = se movió en la dirección “mala” (más inflación, más dólar, más riesgo país, menos reservas); verde = en la “buena”. Los cuatro gráficos muestran el último año.
-- **Diario:** variables de mercado. Botones 1M a Todo para el período; **escala logarítmica** para mirar muchos años de series que crecen con la inflación (en log, misma pendiente = misma tasa de crecimiento).
-- **Mensual:** series mensuales, trimestrales y semestrales, más la versión mensual de las diarias.
+- **Resumen:** último dato de las variables clave, con el cambio contra el dato anterior y una minicurva con la tendencia reciente. Rojo = se movió en la dirección “mala” (más inflación, más dólar, más riesgo país, menos reservas); verde = en la “buena”.
+- **Secciones temáticas:** Cambiario, Reservas, Precios, Actividad y empleo, Consumo, Ahorro, Inversión real, Inversión financiera, Dinero y tasas, Fiscal y Sector externo.
+- **Vista Diaria / Mensual:** en la diaria las variables de mercado se ven día a día; en la mensual, como promedio del mes (o fin de mes en los stocks). Las series mensuales, trimestrales y semestrales se ven igual en las dos vistas; la etiqueta de cada gráfico indica su frecuencia.
+- **Período y escala logarítmica:** botones 1M a Todo; la escala log sirve para mirar muchos años de series que crecen con la inflación (en log, misma pendiente = misma tasa de crecimiento).
+- **Barras de variaciones:** azul = positivo, naranja = negativo.
 - **Datos y descargas:** CSV y estado de cada serie (si alguna no se actualizó en la última corrida, aparece en rojo).
 - En cada gráfico: pasá el mouse para ver fecha y valor, **Ver tabla** muestra los últimos datos y **CSV** baja la serie completa.
 
@@ -45,6 +47,36 @@ Lectura cruzada: si el dólar sube más rápido que la inflación, el tipo de ca
 **Resultado primario y financiero (Sector Público Nacional), en pesos del último mes.** Primario = ingresos menos gastos sin intereses; financiero = después de intereses. Superávit primario sostenido es el ancla del programa actual: elimina la emisión para financiar al Tesoro. Ojo con la estacionalidad: enero suele dar superávit alto y diciembre déficit (aguinaldo).
 **Recaudación real interanual (ARCA).** Termómetro de actividad y de la salud de los ingresos fiscales.
 **Deuda pública:** todavía no está incluida porque no hay una serie oficial actualizada con API; se puede sumar desde el boletín trimestral de la Secretaría de Finanzas.
+
+### Reservas netas (estimación propia)
+**Criterio:** Reservas netas = Reservas brutas − Encajes en dólares − Swap con China − Otros pasivos de corto plazo en moneda extranjera.
+- **Encajes:** dólares de los ahorristas que los bancos depositan en el BCRA. Cuentan en las brutas pero no son del BCRA. Como el BCRA no publica el stock en su API, se estiman como el 40% de los depósitos en dólares totales (supuesto ajustable) y se actualizan a diario con la “variación de reservas por efectivo mínimo”.
+- **Swap con China:** 130.000 millones de yuanes valuados al tipo de cambio del día; se descuenta completo porque no es de libre disponibilidad.
+- **Otros pasivos de corto plazo:** repos del BCRA con bancos internacionales (ene-2025 por USD 1.000 M y jun-2025 por USD 2.000 M). La lista está en `scripts/reservas_netas.py` y hay que actualizarla cuando haya nuevos repos o swaps.
+- **No se restan** los préstamos del FMI ni los BOPREAL (vencen a más de un año). El criterio del FMI sí descuenta sus préstamos, por eso da un número menor.
+Es una estimación, no un dato oficial: sirve para seguir la tendencia más que el nivel exacto.
+
+### Consumo
+**Ventas en supermercados y mayoristas (INDEC, a precios constantes).** Consumo masivo; se leen en variación interanual. La serie desestacionalizada de supermercados permite ver el mes contra mes.
+**Crédito al consumo (préstamos personales + tarjetas, BCRA).** En términos reales: si crece, el consumo se está financiando con deuda.
+**Consumo privado (Cuentas Nacionales, trimestral).** Es el dato “oficial” del consumo; deflactado con el IPC como aproximación.
+Los **patentamientos** no están: ACARA/SIOMAA no publica una serie con acceso automático.
+
+### Ahorro
+**Tasa real de plazo fijo:** TEA del plazo fijo a 30 días contra la inflación esperada (REM). Positiva = el plazo fijo le gana a la inflación esperada.
+**Plazos fijos privados y FCI money market en pesos de hoy:** dónde se ubica la liquidez en pesos. Si caen en términos reales y sube la compra de dólares, hay dolarización.
+**Depósitos en dólares y compra neta de dólares del sector privado (FAE):** la dolarización del ahorro dentro y fuera del sistema.
+La **tasa de ahorro nacional** de Cuentas Nacionales no está incluida porque su serie en datos.gob.ar está vacía.
+
+### Inversión real
+**ISAC (construcción) e IPI manufacturero (INDEC):** los mejores indicadores mensuales de inversión y actividad industrial.
+**Importaciones de bienes de capital:** maquinaria y equipos; anticipa la inversión productiva.
+**Formación bruta de capital fijo (trimestral):** el dato de Cuentas Nacionales, deflactado con el IPC como aproximación.
+
+### Inversión financiera
+**Acciones:** el ETF ARGT (acciones argentinas cotizando en Nueva York, en dólares) se actualiza todos los días. El Merval en pesos y en dólares CCL tiene historia larga, pero la fuente dejó de actualizarse en octubre de 2026.
+**Bonos GD30 y AL30 en dólares:** precio por cada 100 de valor nominal. Suben cuando baja el riesgo país. La diferencia entre ambos refleja la prima por legislación (Nueva York vs. Argentina).
+**Préstamos hipotecarios:** su crecimiento real muestra la vuelta del crédito de largo plazo.
 
 ## 3. Cómo se leen juntas (las relaciones clave)
 

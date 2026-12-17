@@ -27,7 +27,7 @@ Nada de esto consume tokens de Claude ni cuesta plata: usa la capa gratuita de G
 
 | Archivo | Contenido |
 |---|---|
-| `docs/data/diario.csv` | Series diarias (dólares, brechas, reservas, riesgo país, tasas, agregados, commodities). Una fila por día hábil, una columna por variable. |
+| `docs/data/diario.csv` | Series diarias (dólares, brechas, reservas brutas y netas, riesgo país, tasas, agregados, crédito, plazos fijos, FCI, acciones, bonos, commodities). Una fila por día hábil, una columna por variable. |
 | `docs/data/mensual.csv` | Series mensuales + promedio mensual de las diarias (reservas: fin de mes) + variables calculadas (inflación m/m e i.a., salario real, tasa real, resultado fiscal en pesos constantes, variaciones interanuales). Las trimestrales y semestrales aparecen en el primer mes del período. |
 | `docs/data/catalogo.csv` | Diccionario: nombre, unidad, frecuencia, fuente y último dato de cada columna. |
 | `docs/data/series/<clave>.csv` | Historia completa de cada serie por separado. |
@@ -64,6 +64,7 @@ O pedíselo a Claude en el proyecto: es un cambio chico.
 ```
 scripts/fetch.py          descarga, cálculo de derivadas y armado de archivos
 scripts/indicadores.py    catálogo de variables (fuente, ID, unidad, descripción)
+scripts/reservas_netas.py supuestos del cálculo de reservas netas (encajes, swap, repos)
 scripts/discover.py       herramienta para buscar IDs de series
 docs/index.html           el dashboard (GitHub Pages)
 docs/data/                los datos (CSV y JSON)
