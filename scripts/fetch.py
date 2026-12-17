@@ -46,7 +46,7 @@ def get(url, params=None, verify=True, tries=3):
 
 
 # ---------------------------------------------------------------- fuentes
-def src_datosgob(sid: str) -> pd.Series:
+def src_datosgob(sid: str, factor: float = 1.0) -> pd.Series:
     """API de Series de Tiempo de datos.gob.ar (INDEC, BCRA, Economía)."""
     r = get(
         "https://apis.datos.gob.ar/series/api/series/",
@@ -54,7 +54,7 @@ def src_datosgob(sid: str) -> pd.Series:
     )
     rows = r.json()["data"]
     s = pd.Series({pd.Timestamp(d): v for d, v in rows}, dtype="float64")
-    return s.dropna()
+    return s.dropna() * factor
 
 
 def src_bcra(var_id: int) -> pd.Series:
@@ -232,7 +232,7 @@ def derive(data: dict[str, pd.Series]):
             m["recaudacion_real_ia"] = (rec.pct_change(12) * 100).dropna()
 
     rem = data.get("rem_12m", pd.Series(dtype=float))
-    for tk in ("tasa_politica", "badlar"):
+    for tk in ("tasa_politica", "badlar", "tamar"):
         t = data.get(tk, pd.Series(dtype=float))
         if not t.empty and not rem.empty:
             tm, rm = to_month(t), to_month(rem, "last")
@@ -268,6 +268,7 @@ DERIVADAS = {
     "salario_real": ("Salario real (Índice de salarios / IPC)", "índice ene-2017=100", "M", "Ingresos"),
     "ripte_real": ("RIPTE real (RIPTE / IPC)", "índice ene-2017=100", "M", "Ingresos"),
     "tasa_politica_real": ("Tasa de política real ex ante (vs. inflación esperada REM)", "% anual", "M", "Monetario"),
+    "tamar_real": ("Tasa TAMAR real ex ante (vs. inflación esperada REM)", "% anual", "M", "Monetario"),
     "badlar_real": ("Tasa BADLAR real ex ante (vs. inflación esperada REM)", "% anual", "M", "Monetario"),
     "primario_real": ("Resultado primario SPN, en pesos del último mes", "millones de $ constantes", "M", "Fiscal"),
     "financiero_real": ("Resultado financiero SPN, en pesos del último mes", "millones de $ constantes", "M", "Fiscal"),
