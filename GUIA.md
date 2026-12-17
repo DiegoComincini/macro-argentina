@@ -44,7 +44,7 @@ Lectura cruzada: si el dólar sube más rápido que la inflación, el tipo de ca
 ### Fiscal
 **Resultado primario y financiero (Sector Público Nacional), en pesos del último mes.** Primario = ingresos menos gastos sin intereses; financiero = después de intereses. Superávit primario sostenido es el ancla del programa actual: elimina la emisión para financiar al Tesoro. Ojo con la estacionalidad: enero suele dar superávit alto y diciembre déficit (aguinaldo).
 **Recaudación real interanual (ARCA).** Termómetro de actividad y de la salud de los ingresos fiscales.
-**Deuda bruta de la Administración Central (trimestral).** Stock de deuda; leelo junto al riesgo país y las reservas.
+**Deuda pública:** todavía no está incluida porque no hay una serie oficial actualizada con API; se puede sumar desde el boletín trimestral de la Secretaría de Finanzas.
 
 ## 3. Cómo se leen juntas (las relaciones clave)
 
