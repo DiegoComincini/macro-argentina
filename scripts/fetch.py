@@ -361,7 +361,9 @@ def derive_ampliado(data):
         """Serie mensual en pesos corrientes -> pesos del último mes con IPC."""
         if ipc.empty or x_m.empty:
             return E
-        return (x_m * ipc.iloc[-1] / ipc.reindex(x_m.index)).dropna()
+        # para meses sin IPC publicado todavía se usa el último IPC disponible
+        p = ipc.reindex(ipc.index.union(x_m.index)).ffill().reindex(x_m.index)
+        return (x_m * ipc.iloc[-1] / p).dropna()
 
     def real_q(x_q):
         """Serie trimestral nominal -> variación interanual real (deflactada con IPC promedio del trimestre)."""
