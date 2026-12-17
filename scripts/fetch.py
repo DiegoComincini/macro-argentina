@@ -11,10 +11,12 @@ Si una fuente falla, se conserva la historia ya guardada: la base nunca se pierd
 """
 from __future__ import annotations
 
+import io
 import json
 import sys
 import time
 from datetime import date, datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -194,7 +196,66 @@ def src_fci(_=None) -> pd.Series:
     return pd.Series(out, dtype="float64").sort_index()
 
 
+IPC_INDEC = "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv"
+BANDAS_XLSX = "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/serie-completa-bandas-cambiarias.xlsx"
+
+
+@lru_cache(maxsize=1)
+def _ipc_indec() -> pd.DataFrame:
+    """CSV del INDEC con el IPC por divisiones, categorías (núcleo, regulados, estacionales) y
+    bienes/servicios. Se usa la región Nacional."""
+    txt = get(IPC_INDEC).content.decode("latin-1")
+    df = pd.read_csv(io.StringIO(txt), sep=";", dtype=str)
+    df = df[df["Region"].str.strip() == "Nacional"].copy()
+    df["fecha"] = pd.to_datetime(df["Periodo"].str.strip(), format="%Y%m")
+    df["v"] = pd.to_numeric(df["Indice_IPC"].str.replace(",", ".", regex=False), errors="coerce")
+    df["Codigo"] = df["Codigo"].str.strip()
+    return df
+
+
+def src_indec_ipc(codigo: str) -> pd.Series:
+    df = _ipc_indec()
+    s = df[df["Codigo"] == codigo].set_index("fecha")["v"].dropna().sort_index()
+    return s[~s.index.duplicated(keep="last")]
+
+
+@lru_cache(maxsize=1)
+def _bandas() -> pd.DataFrame:
+    """Piso y techo de la banda cambiaria. Desde 2026: Excel oficial del BCRA. Abril-diciembre de 2025:
+    calculados con la regla vigente entonces ($1.000 y $1.400 el 14/4/2025, ±1% por mes)."""
+    x = pd.read_excel(io.BytesIO(get(BANDAS_XLSX).content), header=None)
+    filas = []
+    for row in x.itertuples(index=False):
+        vals = list(row)
+        for i, v in enumerate(vals[:-2]):
+            if isinstance(v, (pd.Timestamp, datetime)):
+                try:
+                    filas.append((pd.Timestamp(v).normalize(), float(vals[i + 1]), float(vals[i + 2])))
+                except (TypeError, ValueError):
+                    pass
+                break
+    df = pd.DataFrame(filas, columns=["fecha", "piso", "techo"]).dropna().set_index("fecha").sort_index()
+    d25 = pd.bdate_range("2025-04-14", "2025-12-31")
+    meses = (d25 - pd.Timestamp("2025-04-14")).days / (365.25 / 12)
+    df25 = pd.DataFrame({"piso": 1000 * 0.99 ** meses, "techo": 1400 * 1.01 ** meses}, index=d25)
+    df = pd.concat([df25[df25.index < df.index.min()], df]) if not df.empty else df25
+    # el Excel trae también los valores ya fijados para las próximas semanas: se guardan solo hasta hoy
+    return df[df.index <= pd.Timestamp.today().normalize()]
+
+
+def src_bandas(lado: str) -> pd.Series:
+    return _bandas()[lado]
+
+
+def src_nedd(col: str) -> pd.Series:
+    import nedd
+    return nedd.serie(col)
+
+
 SOURCES = {
+    "indec_ipc": src_indec_ipc,
+    "bandas": src_bandas,
+    "nedd": src_nedd,
     "datosgob": src_datosgob,
     "bcra": src_bcra,
     "dolar": src_dolar,
@@ -342,6 +403,9 @@ def derive(data: dict[str, pd.Series]):
     extra_d, extra_m = derive_ampliado(data)
     d.update(extra_d)
     m.update(extra_m)
+    extra_d, extra_m = derive_analisis(data, d, m)
+    d.update(extra_d)
+    m.update(extra_m)
     return d, m
 
 
@@ -430,39 +494,192 @@ def derive_ampliado(data):
     if not g("prest_hipotecarios").empty:
         m["hipotecarios_real_ia"] = ia(real(to_month(g("prest_hipotecarios"), "last")))
 
-    # ---- Reservas netas
+    # ---- Reservas netas (criterio propio). Ver scripts/reservas_netas.py
     res = g("reservas")
     if not res.empty:
         idx = res.index
-        dep = d.get("depositos_usd_usd", E).sort_index()
-        enc = pd.Series(0.0, index=idx)
-        if not dep.empty:
-            base = (dep * rn.COEF_ENCAJES)
-            # el dato mensual se toma como saldo del fin de ese mes
-            base.index = base.index + pd.offsets.MonthEnd(0)
-            enc = base.reindex(idx.union(base.index)).ffill().reindex(idx)
-            ult = base.index.max()
-            flujo = g("var_res_encajes").sort_index()
-            flujo = flujo[flujo.index > ult].cumsum()
-            if not flujo.empty:
-                extra = flujo.reindex(idx.union(flujo.index)).ffill().reindex(idx).fillna(0)
-                enc = enc + extra.where(idx > ult, 0)
-            enc = enc.fillna(0)
         cny = g("usdcny")
         swap = pd.Series(0.0, index=idx)
         if not cny.empty:
             cny = cny.reindex(idx.union(cny.index)).ffill().bfill().reindex(idx)
             swap = (rn.SWAP_CHINA_CNY / cny).where(idx >= rn.SWAP_CHINA_DESDE, 0.0)
+
+        def escalon(s_m):
+            """Dato de fin de mes -> valor diario que se mantiene hasta la planilla siguiente."""
+            return s_m.reindex(idx.union(s_m.index)).ffill().reindex(idx)
+
+        # (1) Hasta 2023: encajes estimados como proporción de los depósitos en dólares
+        enc = pd.Series(0.0, index=idx)
+        dep = d.get("depositos_usd_usd", E).sort_index()
+        if not dep.empty:
+            base = dep * rn.COEF_ENCAJES
+            base.index = base.index + pd.offsets.MonthEnd(0)
+            enc = escalon(base).fillna(0)
         otros = pd.Series(0.0, index=idx)
+        # (2) Desde 2024: pasivos de la planilla NEDD del BCRA (dato oficial de fin de mes)
+        n1m, n13, n312, nrep, nfw = (g(k) for k in ("nedd_am_1m", "nedd_am_1a3m", "nedd_am_3a12m", "nedd_am_repos", "nedd_am_forwards"))
+        corte = pd.Timestamp(rn.NEDD_DESDE)
+        if not n1m.empty and n1m.index.max() >= corte:
+            n1m = n1m[n1m.index >= corte]
+            ult = n1m.index.max()
+            enc_n = escalon(n1m)
+            # después de la última planilla, los encajes se actualizan con el flujo diario de efectivo mínimo
+            flujo = g("var_res_encajes").sort_index()
+            flujo = flujo[flujo.index > ult].cumsum()
+            if not flujo.empty:
+                enc_n = enc_n + escalon(flujo).where(idx > ult, 0).fillna(0)
+            # repos con bancos que vencen en 12 meses (los BOPREAL y otros pagos a 1-12 meses no se restan:
+            # son deuda del BCRA de largo plazo; se muestran en la sección Deuda)
+            otros_n = escalon(nrep[nrep.index >= corte]).fillna(0) if not nrep.empty else pd.Series(0.0, index=idx)
+            if not nfw.empty:
+                # otros swaps o forwards del BCRA además del de China (por ejemplo, el del Tesoro de EE.UU.)
+                china_fm = (rn.SWAP_CHINA_CNY / g("usdcny")).resample("ME").last()
+                extra = (nfw[nfw.index >= corte] - china_fm.reindex(nfw[nfw.index >= corte].index)).clip(lower=0).dropna()
+                if not extra.empty:
+                    otros_n = otros_n + escalon(extra).fillna(0)
+            mask = (idx >= corte) & enc_n.notna()
+            enc = enc.where(~mask, enc_n)
+            otros = otros.where(~mask, otros_n)
+        # (3) Ajustes manuales: pasivos nuevos posteriores a la última planilla
         for _, desde, hasta, monto in rn.OTROS_PASIVOS:
             mask = (idx >= pd.Timestamp(desde)) & ((idx < pd.Timestamp(hasta)) if hasta else True)
             otros = otros + pd.Series(mask * monto, index=idx)
-        d["encajes_usd"] = enc
+        d["encajes_usd"] = enc.fillna(0)
         d["swap_china_usd"] = swap
-        d["otros_pasivos_usd"] = otros
-        d["reservas_netas"] = (res - enc - swap - otros).dropna()
+        d["otros_pasivos_usd"] = otros.fillna(0)
+        d["reservas_netas"] = (res - d["encajes_usd"] - swap - d["otros_pasivos_usd"]).dropna()
     return d, m
 
+
+
+METODO_SA = ""
+
+
+def derive_analisis(data, d0, m0):
+    """Inflación por categorías, desestacionalización, programa con el FMI, bandas y deuda."""
+    import desestacionalizar as ds
+    import programa as pg
+
+    global METODO_SA
+    d, m = {}, {}
+    E = pd.Series(dtype=float)
+    g = lambda k: data.get(k, E)  # noqa: E731
+    ipc = to_month(g("ipc"), "last")
+
+    # ---- Inflación por categorías
+    for k in ("ipc_nucleo", "ipc_regulados", "ipc_estacionales", "ipc_bienes", "ipc_servicios"):
+        x = to_month(g(k), "last")
+        if not x.empty:
+            m[f"{k}_mensual"] = (x.pct_change() * 100).dropna()
+            m[f"{k}_ia"] = (x.pct_change(12) * 100).dropna()
+
+    # ---- Desestacionalización y tasas anualizadas
+    metodos = set()
+
+    def sa(x, nombre, tipo="nivel"):
+        if x.empty:
+            return E
+        out, met = ds.ajustar(x.rename(nombre), tipo=tipo)
+        if met:
+            metodos.add(met)
+            print(f"  s.e. {nombre}: {met}")
+        return out
+
+    for k, pre in (("ipc", "ipc"), ("ipc_nucleo", "ipc_nucleo")):
+        x = sa(ipc if k == "ipc" else to_month(g(k), "last"), k, "precio")
+        if not x.empty:
+            m[f"{pre}_sa_mensual"] = (x.pct_change() * 100).dropna()
+            m[f"{pre}_3m_anualizada"] = ds.var_anualizada_3m(x)
+    # actividad: series que el INDEC ya publica sin estacionalidad
+    for k, nk in (("emae", "emae_3m3m"), ("ipi", "ipi_3m3m"), ("super_desest", "super_3m3m")):
+        x = to_month(g(k), "last")
+        if not x.empty:
+            m[nk] = ds.tasa_3m3m(x)
+    # series desestacionalizadas acá
+    x = sa(to_month(g("isac"), "last"), "isac")
+    if not x.empty:
+        m["isac_sa"] = x
+        m["isac_3m3m"] = ds.tasa_3m3m(x)
+    rec = to_month(g("recaudacion"), "last")
+    if not rec.empty and not ipc.empty:
+        p = ipc.reindex(ipc.index.union(rec.index)).ffill().reindex(rec.index)
+        x = sa((rec * ipc.iloc[-1] / p).dropna(), "recaudacion_real")
+        if not x.empty:
+            m["recaudacion_real_sa"] = x
+            m["recaudacion_3m3m"] = ds.tasa_3m3m(x)
+    ex = sa(to_month(g("exportaciones"), "last"), "exportaciones")
+    im = sa(to_month(g("importaciones"), "last"), "importaciones")
+    if not ex.empty and not im.empty:
+        m["expo_sa"], m["impo_sa"] = ex, im
+        m["saldo_sa"] = (ex - im).dropna()
+    METODO_SA = " y ".join(sorted(metodos)) or "sin datos"
+
+    # ---- Bandas cambiarias
+    may, techo, piso = g("tc_mayorista"), g("banda_techo"), g("banda_piso")
+    if not may.empty and not techo.empty:
+        u = may.index.union(techo.index)
+        t = techo.reindex(u).ffill().reindex(may.index)
+        pi = piso.reindex(u).ffill().reindex(may.index)
+        d["banda_dist_techo"] = ((t / may - 1) * 100).dropna()
+        d["banda_dist_piso"] = ((may / pi - 1) * 100).dropna()
+
+    # ---- Compras del BCRA acumuladas en cada año
+    c = g("compras_bcra").sort_index()
+    if not c.empty:
+        d["compras_bcra_acum"] = c.groupby(c.index.year).cumsum()
+
+    # ---- Resultado primario acumulado en el año (billones de pesos)
+    pr = to_month(g("resultado_primario"), "last")
+    if not pr.empty:
+        m["primario_acum_anio"] = pr.groupby(pr.index.year).cumsum() / 1e6
+
+    # ---- Reservas netas criterio FMI (aproximación) y su variación contra la meta
+    rn_ = d0.get("reservas_netas", E)
+    if not rn_.empty:
+        idx = rn_.index
+        eff = pd.Series(0.0, index=idx)
+        for f, monto, _ in pg.DESEMBOLSOS_FMI:
+            eff = eff + pd.Series((idx >= pd.Timestamp(f)) * float(monto), index=idx)
+        desde = idx >= pd.Timestamp("2025-01-01")
+        d["desembolsos_fmi_acum"] = eff[desde]
+        rin = (rn_ - eff)[desde]
+        d["rin_fmi"] = rin
+        oz, oro = g("nedd_oro_oz"), g("oro_usd")
+        ref = pd.Timestamp(pg.RIN_BASE_FECHA)
+        if not oz.empty and not oro.empty and not rin.empty and (oro.index <= ref).any():
+            u = rin.index
+            ozd = oz.reindex(u.union(oz.index)).ffill().bfill().reindex(u)
+            po = oro.reindex(u.union(oro.index)).ffill().reindex(u)
+            p_ref = float(oro[oro.index <= ref].iloc[-1])
+            rin_p = (rin - ozd * (po - p_ref)).dropna()
+            d["rin_fmi_prog"] = rin_p
+            base = rin_p[rin_p.index <= ref]
+            if not base.empty:
+                var = rin_p[rin_p.index > ref] - base.iloc[-1]
+                if not var.empty:
+                    d["rin_fmi_var"] = var
+                    d["meta_rin"] = pd.Series(float(pg.RIN_OBJETIVO_2026), index=var.index)
+
+    # ---- Futuros de dólar del BCRA
+    fc, fl = to_month(g("nedd_fut_cortas"), "last"), to_month(g("nedd_fut_largas"), "last")
+    if not fc.empty:
+        neta = (fl.reindex(fc.index).fillna(0) - fc).dropna()
+        m["futuros_neta"] = neta
+        if "rin_fmi" in d:
+            m["rin_fmi_con_futuros"] = (to_month(d["rin_fmi"], "last") + neta).dropna()
+
+    # ---- Deuda: vencimientos en moneda extranjera de los próximos 12 meses (planilla NEDD)
+    g1, g2, g3 = (to_month(g(k), "last") for k in ("nedd_gc_1m", "nedd_gc_1a3m", "nedd_gc_3a12m"))
+    if not g1.empty:
+        vg = (g1 + g2 + g3).dropna()
+        m["venc_gc_12m"] = vg
+        partes = [to_month(g(k), "last") for k in ("nedd_am_1a3m", "nedd_am_3a12m", "nedd_am_repos")]
+        partes = [x for x in partes if not x.empty]
+        if partes:
+            m["venc_bcra_12m"] = pd.concat(partes, axis=1).sum(axis=1, min_count=1).dropna()
+        if not rn_.empty:
+            m["cobertura_venc"] = (to_month(rn_, "last") / vg).replace([float("inf"), -float("inf")], pd.NA).dropna()
+    return d, m
 
 DERIVADAS = {
     "brecha_blue": ("Brecha dólar blue vs. oficial mayorista", "%", "D", "Cambiario"),
@@ -513,7 +730,96 @@ DERIVADAS = {
     "saldo_comercial": ("Saldo comercial (expo - impo)", "millones de USD", "M", "Externo"),
     "emae_mensual": ("EMAE desestacionalizado, variación mensual", "% m/m", "M", "Actividad"),
     "emae_interanual": ("EMAE original, variación interanual", "% i.a.", "M", "Actividad"),
+    # ---- Inflación por categorías
+    "ipc_nucleo_mensual": ("Inflación núcleo, mensual", "% m/m", "M", "Precios"),
+    "ipc_regulados_mensual": ("Inflación de regulados, mensual", "% m/m", "M", "Precios"),
+    "ipc_estacionales_mensual": ("Inflación de estacionales, mensual", "% m/m", "M", "Precios"),
+    "ipc_bienes_mensual": ("Inflación de bienes, mensual", "% m/m", "M", "Precios"),
+    "ipc_servicios_mensual": ("Inflación de servicios, mensual", "% m/m", "M", "Precios"),
+    "ipc_nucleo_ia": ("Inflación núcleo, interanual", "% i.a.", "M", "Precios"),
+    "ipc_regulados_ia": ("Inflación de regulados, interanual", "% i.a.", "M", "Precios"),
+    "ipc_estacionales_ia": ("Inflación de estacionales, interanual", "% i.a.", "M", "Precios"),
+    "ipc_bienes_ia": ("Inflación de bienes, interanual", "% i.a.", "M", "Precios"),
+    "ipc_servicios_ia": ("Inflación de servicios, interanual", "% i.a.", "M", "Precios"),
+    # ---- Desestacionalizadas y tasas anualizadas
+    "ipc_sa_mensual": ("Inflación mensual desestacionalizada", "% m/m s.e.", "M", "Precios", "Desestacionalizada con {metodo}."),
+    "ipc_3m_anualizada": ("Inflación de los últimos 3 meses, anualizada (s.e.)", "% anualizado", "M", "Precios",
+                          "Variación del IPC desestacionalizado en 3 meses, llevada a un año: (P_t / P_t-3)^4 - 1. Desestacionalizado con {metodo}."),
+    "ipc_nucleo_sa_mensual": ("Inflación núcleo mensual desestacionalizada", "% m/m s.e.", "M", "Precios", "Desestacionalizada con {metodo}."),
+    "ipc_nucleo_3m_anualizada": ("Inflación núcleo de los últimos 3 meses, anualizada (s.e.)", "% anualizado", "M", "Precios",
+                                 "Desestacionalizada con {metodo}."),
+    "emae_3m3m": ("EMAE: últimos 3 meses contra los 3 anteriores, anualizado", "% anualizado", "M", "Actividad",
+                  "Sobre el EMAE desestacionalizado del INDEC."),
+    "ipi_3m3m": ("IPI manufacturero: 3 meses contra 3 meses, anualizado", "% anualizado", "M", "Inversión real",
+                 "Sobre la serie desestacionalizada del INDEC."),
+    "super_3m3m": ("Supermercados: 3 meses contra 3 meses, anualizado", "% anualizado", "M", "Consumo",
+                   "Sobre la serie desestacionalizada del INDEC."),
+    "isac_sa": ("ISAC desestacionalizado", "índice 2004=100", "M", "Inversión real", "Desestacionalizado con {metodo}."),
+    "isac_3m3m": ("ISAC: 3 meses contra 3 meses, anualizado", "% anualizado", "M", "Inversión real", "Desestacionalizado con {metodo}."),
+    "recaudacion_real_sa": ("Recaudación real desestacionalizada", "millones de $ constantes", "M", "Fiscal", "Desestacionalizada con {metodo}."),
+    "recaudacion_3m3m": ("Recaudación real: 3 meses contra 3 meses, anualizado", "% anualizado", "M", "Fiscal", "Desestacionalizada con {metodo}."),
+    "expo_sa": ("Exportaciones desestacionalizadas", "millones de USD", "M", "Externo", "Desestacionalizadas con {metodo}."),
+    "impo_sa": ("Importaciones desestacionalizadas", "millones de USD", "M", "Externo", "Desestacionalizadas con {metodo}."),
+    "saldo_sa": ("Saldo comercial desestacionalizado", "millones de USD", "M", "Externo", "Exportaciones menos importaciones, ambas desestacionalizadas."),
+    # ---- Programa monetario y cambiario
+    "banda_dist_techo": ("Distancia del dólar mayorista al techo de la banda", "%", "D", "Programa",
+                         "Cuánto puede subir el mayorista hasta que el BCRA tenga que vender."),
+    "banda_dist_piso": ("Distancia del dólar mayorista al piso de la banda", "%", "D", "Programa", ""),
+    "compras_bcra_acum": ("Compras del BCRA acumuladas en el año", "millones de USD", "D", "Programa", ""),
+    "primario_acum_anio": ("Resultado primario acumulado en el año", "billones de $", "M", "Fiscal",
+                           "Suma de enero al mes indicado (IMIG). Se compara con la meta fiscal del acuerdo con el FMI."),
+    "desembolsos_fmi_acum": ("Desembolsos del FMI acumulados (acuerdo de 2025)", "millones de USD", "D", "Reservas", ""),
+    "rin_fmi": ("Reservas netas criterio FMI (aproximación)", "millones de USD", "D", "Reservas",
+                "Reservas netas propias menos los desembolsos del acuerdo de 2025 con el FMI."),
+    "rin_fmi_prog": ("Reservas netas criterio FMI, a precio del oro del programa", "millones de USD", "D", "Reservas",
+                     "Como la anterior, pero con el oro valuado al precio del 31/12/2025, como mide el FMI."),
+    "rin_fmi_var": ("Variación de las RIN criterio FMI desde el 31/12/2025", "millones de USD", "D", "Programa",
+                    "Seguimiento propio de la meta de reservas del acuerdo (sin los ajustadores del programa)."),
+    "meta_rin": ("Meta de RIN del acuerdo con el FMI para diciembre", "millones de USD", "D", "Programa", ""),
+    "futuros_neta": ("Posición neta del BCRA en futuros de dólar", "millones de USD", "M", "Reservas",
+                     "Negativo = posición vendida: el BCRA se compromete a entregar el equivalente en pesos de esos dólares."),
+    "rin_fmi_con_futuros": ("RIN criterio FMI ajustadas por futuros", "millones de USD", "M", "Reservas",
+                            "Reservas netas criterio FMI de fin de mes más la posición neta en futuros (resta la posición vendida)."),
+    # ---- Deuda
+    "venc_gc_12m": ("Vencimientos de deuda en moneda extranjera del Gobierno, próximos 12 meses", "millones de USD", "M", "Deuda",
+                    "Capital más intereses, según la planilla de liquidez del BCRA de cada fin de mes."),
+    "venc_bcra_12m": ("Pagos en moneda extranjera del BCRA, próximos 12 meses", "millones de USD", "M", "Deuda",
+                      "Repos, BOPREAL y préstamos que vencen en el año; no incluye encajes ni el swap con China."),
+    "cobertura_venc": ("Reservas netas / vencimientos del Gobierno a 12 meses", "veces", "M", "Deuda",
+                       "Mayor a 1: las reservas netas alcanzan para pagar los vencimientos en dólares del próximo año."),
 }
+
+
+def programa_payload(dfd, dfm):
+    """Metas del FMI con el último dato de seguimiento, para la sección Programa económico."""
+    import nedd
+    import programa as pg
+
+    def ultimo(k):
+        for df in (dfd, dfm):
+            if k in df.columns and df[k].notna().any():
+                s = df[k].dropna()
+                return s.index.max().strftime("%Y-%m-%d"), round(float(s.iloc[-1]), 2)
+        return None, None
+
+    metas = []
+    for mt in pg.METAS_FMI:
+        mt = dict(mt)
+        if mt.get("seguimiento"):
+            mt["fecha_dato"], mt["valor"] = ultimo(mt["seguimiento"])
+        metas.append(mt)
+    tabla = nedd.tabla()
+    ok = tabla[tabla.get("ok", 1) == 1] if not tabla.empty and "ok" in tabla.columns else tabla
+    return {
+        "metas": metas,
+        "desembolsos": pg.DESEMBOLSOS_FMI,
+        "rin_base": pg.RIN_BASE_FECHA,
+        "rin_objetivo": pg.RIN_OBJETIVO_2026,
+        "compras_objetivo": pg.COMPRAS_BCRA_2026,
+        "bandas_texto": pg.BANDAS_TEXTO,
+        "metodo_sa": METODO_SA,
+        "nedd_ultima": ok.index.max().strftime("%Y-%m-%d") if not ok.empty else None,
+    }
 
 
 def build_outputs(data, status, d_der, m_der):
@@ -536,17 +842,17 @@ def build_outputs(data, status, d_der, m_der):
         else:
             monthly[k] = to_month(s, "last")
     for k, s in {**d_der, **m_der}.items():
-        nombre, unidad, freq, grupo = DERIVADAS[k]
+        nombre, unidad, freq, grupo, *resto = DERIVADAS[k]
         catalogo.append({
             "clave": k, "nombre": nombre, "unidad": unidad, "frecuencia": freq, "grupo": grupo,
-            "fuente": "Cálculo propio", "descripcion": "",
+            "fuente": "Cálculo propio", "descripcion": (resto[0] if resto else "").replace("{metodo}", METODO_SA),
             "ultima_fecha": s.index.max().date().isoformat() if not s.empty else "",
             "ultimo_valor": round(float(s.iloc[-1]), 4) if not s.empty else None,
             "estado": "ok", "derivada": True,
         })
         if freq == "D":
             daily[k] = s
-            monthly[k] = to_month(s, "mean" if k.startswith(("brecha", "merval", "gd30", "al30", "tasa")) else "last")
+            monthly[k] = to_month(s, "mean" if k.startswith(("brecha", "merval", "gd30", "al30", "tasa", "banda")) else "last")
         else:
             monthly[k] = s
 
@@ -572,6 +878,7 @@ def build_outputs(data, status, d_der, m_der):
         "diario": pack(dfd, "2010-01-01"),
         "mensual": pack(dfm, START),
         "pasivos": __import__("reservas_netas").OTROS_PASIVOS,
+        "programa": programa_payload(dfd, dfm),
     }
     (OUT / "dashboard.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 

@@ -24,6 +24,16 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Instalar X-13ARIMA-SEATS (desestacionalización)
+        # Programa de la Oficina del Censo de EE.UU. Si la descarga falla, fetch.py usa STL.
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 3 -o /tmp/x13.tar.gz https://www2.census.gov/software/x-13arima-seats/x13as/unix-linux/program-archives/x13as_ascii-v1-1-b62.tar.gz
+          mkdir -p /tmp/x13 /tmp/x13bin && tar -xzf /tmp/x13.tar.gz -C /tmp/x13
+          B=$(find /tmp/x13 -type f \( -name 'x13as_ascii' -o -name 'x13as' \) | head -1)
+          test -n "$B"
+          cp "$B" /tmp/x13bin/x13as && chmod +x /tmp/x13bin/x13as
+          echo "X13PATH=/tmp/x13bin" >> "$GITHUB_ENV"
       - name: Descargar series
         run: python scripts/fetch.py
       - name: Guardar cambios

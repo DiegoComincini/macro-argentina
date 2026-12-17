@@ -1,29 +1,31 @@
-"""Supuestos para estimar las reservas netas del BCRA. Revisar y actualizar a mano.
+"""Criterio y supuestos para las reservas netas del BCRA. Revisar y actualizar a mano.
 
-Reservas netas = reservas brutas
-                 - encajes en dólares de los bancos en el BCRA
-                 - swap con China (130.000 millones de yuanes, valuado al tipo de cambio del día)
-                 - otros pasivos de corto plazo en moneda extranjera (tabla de abajo)
+Reservas netas (criterio propio) = reservas brutas
+    - encajes en dólares de los bancos en el BCRA y otros depósitos a la vista
+    - swap con China (130.000 millones de yuanes, valuado al tipo de cambio del día)
+    - otros pasivos en moneda extranjera del BCRA que vencen en menos de un año (repos con bancos,
+      BOPREAL y préstamos que vencen en los próximos 12 meses, otros swaps)
 
-Encajes: el BCRA no publica el stock de encajes en dólares en su API. Se estima como
-una proporción (COEF_ENCAJES) de los depósitos en dólares del sector privado
-(dato mensual del BCRA). Para los días posteriores al último dato de depósitos
-se suma la "variación de reservas por efectivo mínimo" que el BCRA publica a diario.
-COEF_ENCAJES es un supuesto: ajustalo si tenés un dato oficial o de consultoras.
+Fuente de los pasivos:
+  * Desde 2024 (NEDD_DESDE): la "Planilla de Reservas Internacionales y Liquidez en Moneda
+    Extranjera" que el BCRA publica cada mes con el formato del FMI (scripts/nedd.py). Da el dato
+    oficial de fin de mes. Entre una planilla y la siguiente, los encajes se actualizan día a día con
+    la "variación de reservas por efectivo mínimo" y el swap con el tipo de cambio del yuan.
+  * Antes de 2024: los encajes se estiman como COEF_ENCAJES por los depósitos privados en dólares.
 
-Otros pasivos: cada fila es un préstamo que entra en las reservas brutas pero que el
-BCRA debe devolver. Se resta desde la fecha de ingreso hasta la de cancelación.
-Agregá o cerrá filas cuando haya novedades (repos con bancos, uso del swap con el Tesoro
-de EE.UU., préstamos de organismos de corto plazo, etc.).
+Reservas netas criterio FMI (aproximación) = reservas netas
+    - desembolsos netos acumulados del acuerdo de abril de 2025 (scripts/programa.py)
+  El FMI además valúa las reservas a "tipos de cambio del programa" (precio del oro y monedas fijos
+  al 31/12/2025). El dashboard muestra también la serie sin el efecto del precio del oro.
 """
 
-COEF_ENCAJES = 0.40  # encajes en el BCRA / depósitos privados en dólares (supuesto)
+COEF_ENCAJES = 0.40  # encajes en el BCRA / depósitos privados en dólares (solo hasta 2023)
+NEDD_DESDE = "2024-01-01"  # desde acá se usan los pasivos de la planilla del BCRA
 
 SWAP_CHINA_CNY = 130_000  # millones de yuanes
 SWAP_CHINA_DESDE = "2009-04-01"
 
-# (nombre, fecha de ingreso, fecha de cancelación o None si sigue vigente, millones de USD)
-OTROS_PASIVOS = [
-    ("Repo BCRA con bancos internacionales (ene-2025)", "2025-01-03", None, 1_000),
-    ("Repo BCRA con bancos internacionales (jun-2025)", "2025-06-11", None, 2_000),
-]
+# Ajustes manuales: pasivos nuevos que todavía no aparecen en la última planilla mensual (por ejemplo,
+# un repo tomado este mes). (nombre, fecha de ingreso, fecha de cancelación o None, millones de USD).
+# Borrar la fila cuando salga la planilla del mes, porque ahí ya viene incluido.
+OTROS_PASIVOS = []
