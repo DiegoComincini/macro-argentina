@@ -117,7 +117,7 @@ def src_riesgo_pais(_=None) -> pd.Series:
 def src_yahoo(ticker: str, factor: float = 1.0) -> pd.Series:
     j = get(
         f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}",
-        {"range": "max", "interval": "1d"},
+        {"period1": int(pd.Timestamp(START).timestamp()), "period2": int(time.time()), "interval": "1d"},
     ).json()["chart"]["result"][0]
     ts = pd.to_datetime(j["timestamp"], unit="s").normalize()
     close = j["indicators"]["quote"][0]["close"]

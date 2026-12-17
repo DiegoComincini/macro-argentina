@@ -79,7 +79,7 @@ INDICADORES = [
          fuente="datosgob", args=("45.2_ECTDT_0_T_33", 100), fuente_txt="INDEC - EPH",
          desc="Porcentaje de la población económicamente activa que busca trabajo y no consigue. Trimestral."),
     dict(clave="pobreza", nombre="Pobreza (personas)", unidad="% de personas", freq="S", grupo="Actividad",
-         fuente="datosgob", args="64.2_POBLACION_NUA_0_0_34_74", fuente_txt="INDEC - EPH",
+         fuente="datosgob", args=("64.2_POBLACION_NUA_0_0_34_74", 100), fuente_txt="INDEC - EPH",
          desc="Porcentaje de personas bajo la línea de pobreza, 31 aglomerados urbanos. Semestral."),
     dict(clave="confianza", nombre="Índice de confianza del consumidor", unidad="índice", freq="M", grupo="Actividad",
          fuente="datosgob", args="380.3_ICC_NACIONNAL_0_T_12", fuente_txt="UTDT",
