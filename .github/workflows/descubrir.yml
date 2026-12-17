@@ -1,0 +1,22 @@
+name: Descubrir series (diagnóstico)
+
+on:
+  workflow_dispatch:
+    inputs:
+      busqueda:
+        description: "Texto a buscar en datos.gob.ar (vacío = lista predeterminada)"
+        required: false
+        default: ""
+
+jobs:
+  descubrir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - env:
+          Q: ${{ inputs.busqueda }}
+        run: python scripts/discover.py ${Q:+"$Q"}
