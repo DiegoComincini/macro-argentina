@@ -58,9 +58,9 @@ INDICADORES = [
     dict(clave="prestamos", nombre="Préstamos al sector privado", unidad="millones de $", freq="D", grupo="Financiero",
          fuente="bcra", args=26, fuente_txt="BCRA",
          desc="Crédito de los bancos a familias y empresas. Muestra la profundidad financiera."),
-    dict(clave="m2", nombre="M2 privado", unidad="millones de $", freq="D", grupo="Monetario",
+    dict(clave="m2", nombre="M2", unidad="millones de $", freq="D", grupo="Monetario",
          fuente="bcra", args=109, fuente_txt="BCRA",
-         desc="Circulante en poder del público más cuentas corrientes y cajas de ahorro del sector privado."),
+         desc="Circulante en poder del público más cuentas corrientes y cajas de ahorro (sectores público y privado)."),
     # ---------------- Precios (mensual)
     dict(clave="ipc", nombre="IPC nacional, nivel general", unidad="índice dic-2016=100", freq="M", grupo="Precios",
          fuente="datosgob", args="148.3_INIVELNAL_DICI_M_26", fuente_txt="INDEC",

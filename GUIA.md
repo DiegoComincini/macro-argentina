@@ -30,7 +30,7 @@ Lectura cruzada: si el dólar sube más rápido que la inflación, el tipo de ca
 ### Monetario y financiero
 **Tasa de política monetaria y BADLAR.** Costo del dinero en pesos. Desde mediados de 2025 el BCRA no fija una tasa de política explícita: si esa serie deja de actualizarse, la BADLAR es la referencia.
 **Tasa real ex ante.** Tasa nominal menos inflación esperada (REM): ((1+i)/(1+πᵉ)−1). Positiva = conviene ahorrar en pesos y frena la demanda de dólares; negativa = incentiva a dolarizarse y al consumo.
-**Base monetaria y M2 privado.** Base: dinero emitido por el BCRA. M2: circulante más cuentas a la vista del sector privado. Mirá su **variación interanual** contra la inflación: si los agregados crecen menos que los precios, la política es contractiva en términos reales.
+**Base monetaria y M2.** Base: dinero emitido por el BCRA. M2: circulante más cuentas a la vista (cuentas corrientes y cajas de ahorro). Mirá su **variación interanual** contra la inflación: si los agregados crecen menos que los precios, la política es contractiva en términos reales.
 **Depósitos y préstamos al sector privado.** Profundidad financiera. Préstamos creciendo por encima de la inflación = recuperación del crédito y de la actividad.
 
 ### Actividad, empleo y pobreza

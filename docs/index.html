@@ -145,7 +145,7 @@ const DIARIO = [
   { t: 'Reservas internacionales brutas', u: 'millones de USD', s: ['reservas'] },
   { t: 'Riesgo país', u: 'puntos básicos', s: ['riesgo_pais'] },
   { t: 'Tasas de interés', u: '% TNA', s: ['tasa_politica', 'badlar', 'tamar', 'caucion'] },
-  { t: 'Base monetaria y M2 privado', u: 'millones de $', s: ['base_monetaria', 'm2'], log: true },
+  { t: 'Base monetaria y M2', u: 'millones de $', s: ['base_monetaria', 'm2'], log: true },
   { t: 'Depósitos y préstamos al sector privado', u: 'millones de $', s: ['depositos', 'prestamos'], log: true },
   { t: 'Soja', u: 'USD por tonelada', s: ['soja'] },
   { t: 'Petróleo Brent', u: 'USD por barril', s: ['petroleo'] },
@@ -168,7 +168,8 @@ const MENSUAL = [
   { t: 'Desocupación (trimestral)', u: '% de la PEA', s: ['desempleo'] },
   { t: 'Pobreza (semestral)', u: '% de personas', s: ['pobreza'] },
   { t: 'Confianza del consumidor (UTDT)', u: 'índice', s: ['confianza'] },
-  { t: 'Soja y petróleo, promedio mensual', u: 'USD (t de soja / barril)', s: ['soja', 'petroleo'] },
+  { t: 'Soja, promedio mensual', u: 'USD por tonelada', s: ['soja'] },
+  { t: 'Petróleo Brent, promedio mensual', u: 'USD por barril', s: ['petroleo'] },
 ];
 const RESUMEN = [
   { t: 'Inflación mensual', u: '% m/m', s: ['ipc_mensual'], bar: true, f: 'mensual', r: 400 },
@@ -239,7 +240,7 @@ function card(container, def, freq, days, useLog) {
           label: it => `${it.dataset.label}: ${fmt(it.raw.y)}` } },
       },
       scales: {
-        x: { type: 'time', time: { unit: freq === 'mensual' || !unitDay ? (days && days <= 400 ? 'month' : 'year') : 'week', tooltipFormat: 'dd/MM/yyyy' },
+        x: { type: 'time', time: { unit: freq === 'mensual' || !unitDay ? (days && days <= 400 ? 'month' : 'year') : 'week', tooltipFormat: 'dd/MM/yyyy', displayFormats: { day: 'dd/MM', week: 'dd/MM', month: 'MM/yyyy', quarter: 'MM/yyyy', year: 'yyyy' } },
              grid: { display: false }, ticks: { color: txt, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
         y: { type: canLog ? 'logarithmic' : 'linear', grid: { color: grid }, ticks: { color: txt, callback: v => fmt(v) }, border: { display: false } },
       },
