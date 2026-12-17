@@ -6,8 +6,8 @@ tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-17,1746.3,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-14,49734.0,ok,False
 riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-16,877.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.6114,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.24,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-17,454.7951,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-17,86.22,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-15,25.125,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-15,24.72,ok,False
@@ -41,20 +41,20 @@ pf_privado_tradicional,Plazos fijos del sector privado (tradicionales),millones 
 pf_privado_uva,Plazos fijos del sector privado (UVA),millones de $,D,Ahorro,BCRA,,2026-12-11,1405424.998,ok,False
 tasa_pf,Tasa de plazo fijo a 30 días,% TNA,D,Ahorro,BCRA,Tasa promedio que pagan los bancos por plazos fijos a 30 días.,2026-12-15,22.31,ok,False
 depositos_usd,Depósitos en dólares del sector privado (valuados en pesos),millones de $,M,Ahorro,BCRA,"Dólares que familias y empresas tienen depositados en bancos argentinos, expresados en pesos. La serie en dólares (depositos_usd_usd) se obtiene dividiendo por el tipo de cambio mayorista.",2026-09-01,62848141.2885,ok,False
-fae_privado,Formación de activos externos del sector privado no financiero,millones de USD,M,Ahorro,BCRA - Balance cambiario,Compras netas de dólares de personas y empresas en el mercado oficial (atesoramiento). Mide la dolarización del ahorro.,2026-08-01,-2677.482,ok,False
+fae_privado,Formación de activos externos del sector privado no financiero,millones de USD,M,Ahorro,BCRA - Balance cambiario,Formación de activos externos de personas y empresas en el mercado oficial. Valores negativos = compras netas de dólares (salen dólares del sistema). Mide la dolarización del ahorro.,2026-08-01,-2677.482,ok,False
 fci_mm,Patrimonio de los FCI money market en pesos,millones de $,D,Ahorro,CNV vía datos.gob.ar (hasta jul-2024) y argentinadatos (desde dic-2026),Fondos de liquidez inmediata: hoy son la 'cuenta remunerada' de hogares y empresas.,2026-12-16,48572936.5476,ok,False
 isac,ISAC (insumos de la construcción),índice 2004=100,M,Inversión real,INDEC,Despachos de insumos para la construcción: el mejor indicador mensual de la inversión.,2026-09-01,168.6662,ok,False
 ipi,IPI manufacturero desestacionalizado,índice 2004=100,M,Inversión real,INDEC,Producción industrial sin efecto estacional.,2026-09-01,115.0705,ok,False
 ipi_original,"IPI manufacturero, serie original",índice 2004=100,M,Inversión real,INDEC,,2026-09-01,122.4367,ok,False
 impo_bk,Importaciones de bienes de capital,millones de USD,M,Inversión real,INDEC - ICA,Maquinaria y equipos importados: la parte de la inversión que se hace con dólares.,2026-09-01,1412.9494,ok,False
 fbcf,Formación bruta de capital fijo (inversión),millones de $ corrientes,Q,Inversión real,INDEC,Trimestral.,2025-10-01,147017020.3411,ok,False
-merval,Índice Merval,puntos,D,Inversión financiera,BYMA vía datos.gob.ar y Yahoo Finance,"Principales acciones argentinas, en pesos. Yahoo Finance dejó de actualizar el índice en octubre de 2026; para el seguimiento diario usar el ETF ARGT.",2026-10-16,2848945.25,ok,False
+merval,Índice Merval,puntos,D,Inversión financiera,BYMA vía datos.gob.ar y Yahoo Finance,"Principales acciones argentinas, en pesos. Historia disponible hasta abril de 2024 (datos.gob.ar); para el seguimiento diario usar el ETF ARGT.",2026-10-16,2848945.25,ok,False
 argt,Acciones argentinas en dólares (ETF ARGT),USD por cuotaparte,D,Inversión financiera,NYSE Arca vía Yahoo Finance,"ETF que replica las principales acciones argentinas, cotizado en Nueva York. Se actualiza todos los días y sirve como Merval en dólares.",2026-12-16,69.51,ok,False
 gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-16,88120.0,ok,False
 al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-16,85130.0,ok,False
 prest_hipotecarios,Préstamos hipotecarios al sector privado,millones de $,D,Inversión financiera,BCRA,Stock de créditos hipotecarios. Su crecimiento real indica vuelta del crédito de largo plazo.,2026-12-11,10271718.0,ok,False
 var_res_encajes,Variación de reservas por efectivo mínimo (encajes),millones de USD,D,Reservas,BCRA,Cambio diario de los encajes en dólares que los bancos depositan en el BCRA.,2026-12-11,208.7915,ok,False
-usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-17,6.7134,ok,False
+usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-17,6.7119,ok,False
 brecha_blue,Brecha dólar blue vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,4.8987,ok,True
 brecha_mep,Brecha dólar MEP vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,2.0356,ok,True
 brecha_ccl,Brecha dólar CCL vs. oficial mayorista,%,D,Cambiario,Cálculo propio,,2026-12-17,7.7557,ok,True
