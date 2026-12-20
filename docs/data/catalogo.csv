@@ -1,6 +1,6 @@
 clave,nombre,unidad,frecuencia,grupo,fuente,descripcion,ultima_fecha,ultimo_valor,estado,derivada
 tc_mayorista,Dólar oficial mayorista (A3500),$ por USD,D,Cambiario,BCRA,Precio al que operan bancos y empresas en el mercado oficial. Es la referencia del régimen cambiario.,2026-12-18,1622.943,ok,False
-tc_minorista,Dólar oficial minorista,$ por USD,D,Cambiario,argentinadatos / dolarapi,Precio de venta al público en bancos.,2026-12-18,1650.0,ok,False
+tc_minorista,Dólar oficial minorista,$ por USD,D,Cambiario,argentinadatos / dolarapi,Precio de venta al público en bancos.,2026-12-19,1650.0,ok,False
 tc_blue,Dólar blue,$ por USD,D,Cambiario,argentinadatos / dolarapi,Mercado informal. Refleja la demanda de cobertura fuera del sistema.,2026-12-19,1690.0,ok,False
 tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar legal que surge de comprar y vender bonos en pesos y en dólares en el mercado local.,2026-12-19,1661.3,ok,False
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-19,1748.2,ok,False
