@@ -8,7 +8,7 @@ Seguimiento diario y mensual de las principales variables macroeconómicas de Ar
 ## Cómo funciona (sin tocar nada)
 
 1. Dos veces por día (9:30 y 19:30, hora argentina) GitHub corre el script `scripts/fetch.py` en sus servidores.
-2. El script baja los datos de BCRA, INDEC (vía datos.gob.ar), Ministerio de Economía, argentinadatos/dolarapi y Yahoo Finance.
+2. El script baja los datos de BCRA, INDEC (directo y vía datos.gob.ar), Ministerio de Economía, DNRPA, argentinadatos/dolarapi y Yahoo Finance.
 3. Guarda todo en `docs/data/` y la página del dashboard se actualiza sola.
 4. Si una fuente falla un día, se conserva la historia ya guardada y se reintenta en la próxima corrida.
 
@@ -66,6 +66,7 @@ scripts/fetch.py             descarga, cálculo de derivadas y armado de archivo
 scripts/indicadores.py       catálogo de variables (fuente, ID, unidad, descripción)
 scripts/reservas_netas.py    criterio y supuestos de las reservas netas (encajes, swap, repos)
 scripts/nedd.py              lee la planilla mensual de reservas y liquidez del BCRA (PDF, formato FMI)
+scripts/consumo.py           indicador de consumo privado, consumo online y patentamientos
 scripts/desestacionalizar.py X-13ARIMA-SEATS (con STL de respaldo) y tasas 3m/3m anualizadas
 scripts/programa.py          metas y desembolsos del FMI, objetivos del programa (se carga a mano)
 scripts/discover.py          herramienta para buscar IDs de series
@@ -76,7 +77,11 @@ docs/data/                   los datos (CSV y JSON); nedd.csv guarda las planill
 
 ## Qué hay que actualizar a mano
 
-Casi todo se actualiza solo. Lo único manual está en `scripts/programa.py` y conviene revisarlo después de cada revisión del acuerdo con el FMI (unos minutos):
+Casi todo se actualiza solo. Hay dos cosas que se cargan a mano.
+
+**Una vez por trimestre, en `scripts/consumo.py`:** sumar una línea a `MELI_GMV` con el crecimiento del GMV de Mercado Libre en Argentina. Está en su comunicado de resultados (https://investor.mercadolibre.com), como “FX-neutral GMV”. El próximo sale el 24 de febrero de 2027 (fecha provisoria). El indicador de consumo no depende de ese número.
+
+**Después de cada revisión del acuerdo con el FMI, en `scripts/programa.py`** (unos minutos):
 
 - `DESEMBOLSOS_FMI`: agregar una fila con la fecha y el monto de cada desembolso nuevo.
 - `METAS_FMI`: cargar el resultado oficial y el estado de cada meta, y sumar las metas nuevas.
