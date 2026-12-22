@@ -24,6 +24,8 @@ import pandas as pd
 import requests
 import urllib3
 
+import consumo
+
 urllib3.disable_warnings()
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -253,10 +255,15 @@ def src_nedd(col: str) -> pd.Series:
     return nedd.serie(col)
 
 
+def src_consumo(nombre: str) -> pd.Series:
+    return consumo.serie(nombre)
+
+
 SOURCES = {
     "indec_ipc": src_indec_ipc,
     "bandas": src_bandas,
     "nedd": src_nedd,
+    "consumo": src_consumo,
     "datosgob": src_datosgob,
     "bcra": src_bcra,
     "dolar": src_dolar,
@@ -407,7 +414,17 @@ def derive(data: dict[str, pd.Series]):
     extra_d, extra_m = derive_analisis(data, d, m)
     d.update(extra_d)
     m.update(extra_m)
+    m.update(sin_frenar(consumo.derivar, data))
     return d, m
+
+
+def sin_frenar(f, *args) -> dict:
+    """Corre un bloque opcional: si falla, avisa y el resto del dashboard se actualiza igual."""
+    try:
+        return f(*args)
+    except Exception as e:  # noqa: BLE001
+        print(f"  FAIL {f.__module__}.{f.__name__}: {type(e).__name__}: {e}")
+        return {}
 
 
 def encajes_por_flujo(idx, flujo: pd.Series, n1m: pd.Series) -> pd.Series:
@@ -733,7 +750,31 @@ DERIVADAS = {
     "mayoristas_ia": ("Ventas en mayoristas (precios constantes), variación interanual", "% i.a.", "M", "Consumo"),
     "credito_consumo": ("Crédito al consumo (personales + tarjetas)", "millones de $", "D", "Consumo"),
     "credito_consumo_real_ia": ("Crédito al consumo real, variación interanual", "% i.a. real", "M", "Consumo"),
-    "consumo_privado_real_ia": ("Consumo privado real, variación interanual (deflactado con IPC)", "% i.a. real", "Q", "Consumo"),
+    "consumo_privado_real_ia": ("Consumo privado real, variación interanual (deflactado con IPC)", "% i.a. real", "Q", "Consumo",
+                                "Aproximación propia. Para modelos conviene consumo_oficial_ia, que usa los precios constantes del INDEC."),
+    # ---- Indicador de consumo privado y consumo online (scripts/consumo.py)
+    "consumo_ind_ia": ("Indicador de consumo privado (trimestre móvil)", "% i.a.", "M", "Consumo",
+                       "Estima la variación interanual del consumo privado con los pagos reales en tarjeta, QR y efectivo de los últimos 3 meses."),
+    "consumo_ind_min": ("Indicador de consumo: límite inferior", "% i.a.", "M", "Consumo", "Indicador menos su error típico fuera de muestra."),
+    "consumo_ind_max": ("Indicador de consumo: límite superior", "% i.a.", "M", "Consumo", "Indicador más su error típico fuera de muestra."),
+    "consumo_ind_q": ("Indicador de consumo privado, por trimestre", "% i.a.", "Q", "Consumo",
+                      "El mismo indicador en trimestres calendario, fechado en el primer mes como el dato oficial. Cada punto usa solo los trimestres oficiales anteriores (2022 y 2023 usan la recta de esos dos años)."),
+    "consumo_oficial_ia": ("Consumo privado, dato oficial (INDEC)", "% i.a.", "Q", "Consumo",
+                           "Cuentas Nacionales, a precios constantes."),
+    "pagos_real": ("Pagos reales: tarjetas, QR y efectivo", "millones de $ constantes", "M", "Consumo",
+                   "Suma de los cuatro medios de pago en pesos del último mes. Débito empalmado desde agosto de 2026."),
+    "pagos_real_ia": ("Pagos reales, variación interanual del mes", "% i.a. real", "M", "Consumo", ""),
+    "compras_credito_real": ("Tarjeta de crédito, en pesos de hoy", "millones de $ constantes", "M", "Consumo", ""),
+    "compras_debito_real": ("Tarjeta de débito, en pesos de hoy", "millones de $ constantes", "M", "Consumo",
+                            "Empalmada: desde agosto de 2026 se divide por el salto que dejó el cambio de fuente del BCRA."),
+    "compras_qr_real": ("QR y tarjetas prepagas, en pesos de hoy", "millones de $ constantes", "M", "Consumo", ""),
+    "efectivo_real": ("Extracciones de efectivo, en pesos de hoy", "millones de $ constantes", "M", "Consumo", ""),
+    "meli_real_ia": ("Mercado Libre Argentina, ventas reales", "% i.a. real", "Q", "Consumo", "GMV en moneda local deflactado con el IPC."),
+    "super_online_real_ia": ("Supermercados, ventas online reales", "% i.a. real", "Q", "Consumo", "Deflactadas con los precios implícitos de supermercados."),
+    "ecommerce_real_ia": ("Compras por internet con tarjeta de crédito, reales", "% i.a. real", "Q", "Consumo", "Deflactadas con el IPC."),
+    "super_online_pct": ("Supermercados: peso de la venta online", "% de las ventas", "M", "Consumo", ""),
+    "patent_autos_ia": ("Patentamientos de autos, variación interanual", "% i.a.", "M", "Consumo", ""),
+    "patent_motos_ia": ("Patentamientos de motos, variación interanual", "% i.a.", "M", "Consumo", ""),
     "pf_privado": ("Plazos fijos del sector privado (total)", "millones de $", "D", "Ahorro"),
     "pf_privado_real": ("Plazos fijos privados en pesos de hoy", "millones de $ constantes", "M", "Ahorro"),
     "pf_privado_real_ia": ("Plazos fijos privados reales, variación interanual", "% i.a. real", "M", "Ahorro"),
@@ -915,6 +956,7 @@ def build_outputs(data, status, d_der, m_der):
         "mensual": pack(dfm, START),
         "pasivos": __import__("reservas_netas").OTROS_PASIVOS,
         "programa": programa_payload(dfd, dfm),
+        "consumo": sin_frenar(consumo.resumen, dfm),
     }
     (OUT / "dashboard.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 

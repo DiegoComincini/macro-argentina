@@ -93,6 +93,8 @@ h2.sec{font-size:13px;margin:22px 0 10px;color:var(--text-secondary);font-weight
 .st.cumplida{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
 .st.incumplida{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .st.curso{background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.metas .r{text-align:right;font-variant-numeric:tabular-nums}.metas td.r{white-space:nowrap}.metas tr.hl td{font-weight:650;background:var(--surface-2)}
 .box p{margin:6px 0}.box ul{margin:4px 0;padding-left:20px}
 .prose{max-width:860px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:8px 24px 16px}
 .prose h2{font-size:16px;margin-top:20px}
@@ -145,14 +147,7 @@ const SECCIONES = [
     { t: 'Pobreza', u: '% de personas', s: ['pobreza'], area: true },
     { t: 'Confianza del consumidor (UTDT)', u: 'índice', s: ['confianza'], area: true },
   ]},
-  { id: 'consumo', t: 'Consumo', intro: 'Consumo masivo, crédito a las familias y consumo privado de Cuentas Nacionales. Los patentamientos no están incluidos porque ACARA/SIOMAA no publica una serie con acceso automático.', charts: [
-    { t: 'Ventas en supermercados y mayoristas (precios constantes)', u: '% i.a.', s: ['super_ia', 'mayoristas_ia'] },
-    { t: 'Supermercados, serie desestacionalizada', u: 'índice 2017=100', s: ['super_desest'], area: true },
-    { t: 'Supermercados: 3 meses contra 3 meses, anualizado', u: '% anualizado (sin estacionalidad)', s: ['super_3m3m'], bar: true, sign: true },
-    { t: 'Crédito al consumo real (personales + tarjetas)', u: '% i.a. real', s: ['credito_consumo_real_ia'], bar: true, sign: true },
-    { t: 'Crédito al consumo, por tipo', u: 'millones de $', s: ['prest_personales', 'prest_tarjetas'], log: true },
-    { t: 'Consumo privado real (Cuentas Nacionales)', u: '% i.a. real', s: ['consumo_privado_real_ia'], bar: true, sign: true },
-  ]},
+  { id: 'consumo', t: 'Consumo', special: 'consumo' },
   { id: 'ahorro', t: 'Ahorro', intro: 'Dónde ahorran hogares y empresas: plazos fijos, fondos money market y dólares. La tasa de ahorro nacional de Cuentas Nacionales no está incluida porque su serie en datos.gob.ar está vacía.', charts: [
     { t: 'Tasa de plazo fijo real', u: '% anual (TEA vs. inflación esperada REM)', s: ['tasa_pf_real'], bar: true, sign: true },
     { t: 'Tasa de plazo fijo a 30 días', u: '%', s: ['tasa_pf', 'tasa_pf_tea'] },
@@ -217,7 +212,7 @@ const KPIS = [
   ['Cambiario y mercados', [['tc_mayorista', true], ['tc_mep', true], ['tc_blue', true], ['brecha_ccl', true], ['riesgo_pais', true], ['argt', false]]],
   ['Reservas y programa', [['reservas', false], ['reservas_netas', false], ['rin_fmi', false], ['compras_bcra_acum', false], ['banda_dist_techo', false]]],
   ['Precios y tasas', [['ipc_mensual', true], ['ipc_nucleo_mensual', true], ['ipc_3m_anualizada', true], ['ipc_interanual', true], ['rem_12m', true], ['tasa_pf_real', false]]],
-  ['Actividad, consumo e inversión', [['emae_interanual', false], ['super_ia', false], ['isac_ia', false], ['ipi_ia', false], ['salario_real', false], ['desempleo', true]]],
+  ['Actividad, consumo e inversión', [['emae_interanual', false], ['consumo_ind_ia', false], ['super_ia', false], ['isac_ia', false], ['ipi_ia', false], ['salario_real', false], ['desempleo', true]]],
 ];
 const RANGOS = [['1M', 30], ['3M', 91], ['6M', 182], ['1A', 365], ['3A', 1095], ['5A', 1826], ['10A', 3652], ['Todo', 0]];
 
@@ -289,10 +284,12 @@ function datasetsFor(def, vista, days) {
     if (from) a = a.filter(p => new Date(p[0]) >= from);
     if (def.desde && vista === 'diario') a = a.filter(p => p[0] >= def.desde);
     if (!a.length) return null;
-    const col = S(cix(def, k, i)), isBar = def.bar || k === 'saldo_comercial', single = def.s.length === 1;
+    const col = S(cix(def, k, i)), isBar = def.bar || (def.barras || []).includes(k) || k === 'saldo_comercial', single = def.s.length === 1;
     const data = capas ? a.map(p => { const y = (acum[p[0]] || 0) + p[1]; acum[p[0]] = y; return { x: p[0], y, v: p[1] }; })
       : a.map(p => ({ x: p[0], y: p[1] }));
     const fillArea = (def.area && single) || def.stack;
+    const lado = (def.banda || []).indexOf(k); // franja de error: 0 = límite inferior, 1 = superior; se pinta el espacio entre los dos
+    if (lado >= 0) return { label: nameOf(k), data, type: 'line', order: 3, _col: col, borderWidth: 0, pointRadius: 0, pointHoverRadius: 0, tension: 0, backgroundColor: col + '2e', fill: lado ? '-1' : false };
     return {
       label: nameOf(k), data, type: isBar ? 'bar' : 'line', order: isBar ? 2 : 1,
       _col: col, borderColor: isBar && def.stack ? css('--surface-1') : col,
@@ -328,7 +325,9 @@ function card(container, def, vista, days, logOn) {
     head = `<div class="big">${fmt(p[1])}<small>${fFecha(f, p[0])}</small>${deltaChip(keys[0], a, null)}</div>`;
   } else if (keys.length) {
     head = '<div class="multi">' + def.s.map((k, i) => { const a = serie(k, vista).a; if (!a.length) return '';
-      const p = a[a.length - 1]; return `<span><i class="dot" style="background:${S(cix(def, k, i))}"></i>${nameOf(k)}: <b>${fmt(p[1])}</b> (${fFecha(serie(k, vista).f, p[0])})</span>`; }).join('') + '</div>';
+      const p = a[a.length - 1], lado = (def.banda || []).indexOf(k);
+      if (lado >= 0) return lado ? '' : `<span><i class="dot" style="background:${S(cix(def, k, i))}2e"></i>Margen de error: <b>${fmt(p[1], 1)} a ${fmt(serie(def.banda[1], vista).a.slice(-1)[0][1], 1)}</b></span>`;
+      return `<span><i class="dot" style="background:${S(cix(def, k, i))}"></i>${nameOf(k)}: <b>${fmt(p[1])}</b> (${fFecha(serie(k, vista).f, p[0])})</span>`; }).join('') + '</div>';
   }
   const desc = def.desc || (def.s.length === 1 && CAT[def.s[0]] ? CAT[def.s[0]].descripcion : '');
   const csv = def.s.filter(k => CAT[k] && !CAT[k].derivada && keys.includes(k)).map(k => `<a href="data/series/${k}.csv" download>CSV${def.s.length > 1 ? ' ' + nameOf(k).split(' (')[0] : ''}</a>`).join('');
@@ -465,6 +464,65 @@ function renderPrograma(m) {
   card(g, { t: 'Compras de divisas del BCRA', u: st.vista === 'diario' ? 'millones de USD por día' : 'millones de USD por mes', s: ['compras_bcra'], bar: true, sign: true }, st.vista, r, st.log);
 }
 
+function renderConsumo(m) {
+  const C = D.consumo || {}, ult = k => (D.mensual[k] || []).slice(-1)[0] || [null, null];
+  const trim = s => Math.ceil(+s.slice(5, 7) / 3) + 'T' + s.slice(2, 4);
+  const fijo = (v, n) => v == null ? '–' : v.toLocaleString('es-AR', { minimumFractionDigits: n, maximumFractionDigits: n }), f1 = v => fijo(v, 1);
+  const signo = v => v == null ? '–' : (v > 0 ? '+' : '') + f1(v), pc = v => v == null ? '–' : signo(v) + '%';
+  const [fi, ind] = ult('consumo_ind_ia'), [, mn] = ult('consumo_ind_min'), [, mx] = ult('consumo_ind_max'), [fo, of] = ult('consumo_oficial_ia');
+  const desde = fi ? MESES[(+fi.slice(5, 7) + 9) % 12] : '';
+  const r = st.rango[st.vista], largo = r && r < 1826 ? 1826 : r; // los trimestrales necesitan al menos 5 años para leerse
+  const grilla = (titulo, defs) => {
+    if (titulo) { const h = document.createElement('h2'); h.className = 'sec'; h.textContent = titulo; m.appendChild(h); }
+    const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
+    defs.forEach(([def, dias]) => card(g, def, st.vista, dias, st.log));
+  };
+  m.innerHTML = `<p class="intro">El INDEC publica el consumo privado una vez por trimestre. El indicador lo anticipa todos los meses con los pagos que registra el BCRA. Más abajo están el consumo online, los patentamientos, el consumo masivo y el crédito a las familias.</p>` + (fi && C.rmse ? `
+  <div class="box"><h3>Indicador de consumo privado: ${pc(ind)} interanual en ${desde} a ${fmonth(fi)}</h3>
+    <p>Con su error típico de ${f1(C.rmse)} puntos, va de ${pc(mn)} a ${pc(mx)}. Último dato oficial del INDEC: ${pc(of)} en el ${trim(fo)}.</p>
+    <span class="eq">Indicador = ${f1(C.a)} + ${fmt(C.b, 2)} × variación interanual de los pagos reales de los últimos 3 meses</span>
+    <p>Los pagos reales suman tarjetas, QR y extracciones de efectivo, descontada la inflación. Los coeficientes salen de los ${C.n} trimestres oficiales desde 2022 y se recalculan solos cuando el INDEC publica uno nuevo.</p></div>` : '');
+  grilla('', [
+    [{ t: 'Consumo privado: dato oficial e indicador', u: '% interanual, por trimestre', s: ['consumo_oficial_ia', 'consumo_ind_q'], barras: ['consumo_oficial_ia'], wide: true,
+      desc: 'Desde 2024, cada punto del indicador usa solo los trimestres oficiales anteriores: es lo que habría dicho antes de conocerse el dato.' }, largo],
+    [{ t: 'Indicador mensual', u: '% interanual, últimos 3 meses contra los mismos del año anterior', s: ['consumo_ind_min', 'consumo_ind_max', 'consumo_ind_ia'], banda: ['consumo_ind_min', 'consumo_ind_max'], col: { consumo_ind_min: 2, consumo_ind_max: 2, consumo_ind_ia: 2 },
+      desc: C.n_prueba ? `La franja es el error típico: el dato oficial cayó adentro en ${C.en_banda} de ${C.n_prueba} trimestres.` : '' }, largo],
+    [{ t: 'Con qué se paga', u: 'millones de $ del último mes', s: ['compras_credito_real', 'compras_debito_real', 'compras_qr_real', 'efectivo_real'], bar: true, stack: true,
+      desc: 'El efectivo son las extracciones en cajeros y comercios. Débito está corregido desde agosto de 2026.' }, r],
+  ]);
+  if (C.tabla) {
+    const filas = C.tabla.map(f => `<tr${/^Indicador/.test(f.nombre) ? ' class="hl"' : ''}><td>${f.nombre}</td><td class="r">${fijo(f.corr, 2)}</td><td class="r">${f1(f.rmse)}</td><td class="r">${f.dir} de ${f.n}</td></tr>`).join('');
+    const hist = C.historial.slice().reverse().map(h => `<tr><td>${trim(h.trim)}</td><td class="r">${pc(h.est)}</td><td class="r">${h.ofi == null ? 'sin publicar' : pc(h.ofi)}</td><td class="r">${h.ofi == null ? '–' : signo(h.est - h.ofi)}</td></tr>`).join('');
+    m.insertAdjacentHTML('beforeend', `<h2 class="sec">Qué tan bien sigue al dato oficial</h2>
+    <div class="duo"><div class="tblwrap"><table class="metas"><tr><th>Serie</th><th class="r">Correlación</th><th class="r">Error típico (puntos)</th><th class="r">Acierta si acelera o frena</th></tr>${filas}</table></div>
+    <div class="tblwrap"><table class="metas"><tr><th>Trimestre</th><th class="r">Indicador</th><th class="r">INDEC</th><th class="r">Indicador menos INDEC (puntos)</th></tr>${hist}</table></div></div>
+    <div class="box"><h3>Cómo leer la prueba y qué límites tiene</h3><ul>
+      <li>Cada trimestre desde 2024 se estima con la recta de los trimestres anteriores y se compara con el INDEC, con los datos como están publicados hoy. El error típico es la raíz del error cuadrático medio.</li>
+      <li>Mercado Libre y los supermercados online no alcanzan solos: crecen cuando la gente cambia de canal, aunque el consumo total caiga. Lo que se compra ahí con tarjeta o QR ya está en el indicador.</li>
+      <li>Son pocos trimestres y muy volátiles. Antes de 2022 la relación era otra, y puede volver a cambiar.</li>
+      ${C.empalme && C.empalme !== 1 ? `<li>En agosto de 2026 el BCRA cambió la fuente del dato de débito y la serie saltó. Para que sea comparable, desde ese mes se divide por ${fmt(C.empalme, 2)}.</li>` : ''}
+      <li>No incluye las transferencias a un alias ni los pagos entre cuentas de una misma billetera.</li></ul></div>`);
+  }
+  grilla('Consumo online', [
+    [{ t: 'Ventas online y consumo total', u: '% interanual real, por trimestre', s: ['consumo_oficial_ia', 'meli_real_ia', 'super_online_real_ia', 'ecommerce_real_ia'], barras: ['consumo_oficial_ia'],
+      col: { consumo_oficial_ia: 1, meli_real_ia: 4, super_online_real_ia: 3, ecommerce_real_ia: 7 }, wide: true,
+      desc: 'Mercado Libre: monto vendido en Argentina según sus resultados trimestrales. Supermercados online: todas las cadenas que releva el INDEC. Compras por internet: pagos con tarjeta de crédito en cualquier tienda (BCRA).' }, largo],
+    [{ t: 'Supermercados: peso de la venta online', u: '% de las ventas', s: ['super_online_pct'], area: true }, largo],
+    [{ t: 'Compras por internet con tarjeta de crédito', u: 'millones de $ corrientes', s: ['ecommerce_credito'], bar: true }, r],
+  ]);
+  grilla('Autos, motos y consumo masivo', [
+    [{ t: 'Patentamientos de vehículos 0 km', u: 'unidades por mes', s: ['patent_autos', 'patent_motos'] }, r],
+    [{ t: 'Patentamientos, variación interanual', u: '% i.a.', s: ['patent_autos_ia', 'patent_motos_ia'] }, r],
+    [{ t: 'Ventas en supermercados y mayoristas (precios constantes)', u: '% i.a.', s: ['super_ia', 'mayoristas_ia'] }, r],
+    [{ t: 'Supermercados, serie desestacionalizada', u: 'índice 2017=100', s: ['super_desest'], area: true }, r],
+    [{ t: 'Supermercados: 3 meses contra 3 meses, anualizado', u: '% anualizado (sin estacionalidad)', s: ['super_3m3m'], bar: true, sign: true }, r],
+  ]);
+  grilla('Crédito a las familias', [
+    [{ t: 'Crédito al consumo real (personales + tarjetas)', u: '% i.a. real', s: ['credito_consumo_real_ia'], bar: true, sign: true }, r],
+    [{ t: 'Crédito al consumo, por tipo', u: 'millones de $', s: ['prest_personales', 'prest_tarjetas'], log: true }, r],
+  ]);
+}
+
 function renderDatos(m) {
   const fq = { D: 'Diaria', M: 'Mensual', Q: 'Trimestral', S: 'Semestral' };
   m.innerHTML = `<div class="dl">
@@ -481,7 +539,7 @@ function renderGuia(m) {
   const mm = location.hostname.match(/^([^.]+)\.github\.io$/);
   const link = mm ? `https://github.com/${mm[1]}/${location.pathname.split('/')[1]}/blob/main/GUIA.md` : 'GUIA.md';
   m.innerHTML = `<div class="prose"><h2>Cómo usar el dashboard</h2>
-  <p><b>Secciones:</b> cada pestaña junta un tema: cambiario, reservas (con el criterio del FMI y los futuros), programa y FMI (metas del acuerdo, bandas y compras del BCRA), precios (núcleo, regulados, desestacionalizada), actividad, consumo, ahorro, inversión real, inversión financiera, dinero y tasas, fiscal, deuda (vencimientos en dólares) y sector externo.</p>
+  <p><b>Secciones:</b> cada pestaña junta un tema: cambiario, reservas (con el criterio del FMI y los futuros), programa y FMI (metas del acuerdo, bandas y compras del BCRA), precios (núcleo, regulados, desestacionalizada), actividad, consumo (con un indicador mensual propio que anticipa el dato del INDEC), ahorro, inversión real, inversión financiera, dinero y tasas, fiscal, deuda (vencimientos en dólares) y sector externo.</p>
   <p><b>Desestacionalización y tasas anualizadas:</b> las series “s.e.” no tienen el efecto de la época del año (se ajustan con X-13ARIMA-SEATS, como hace el INDEC). “3 meses contra 3 meses, anualizado” compara el promedio de los últimos tres meses con los tres anteriores y lo lleva a un año: muestra los cambios de tendencia antes que la variación interanual.</p>
   <p><b>Vista diaria o mensual:</b> en la diaria, las variables de mercado se ven día a día. En la mensual se ven como promedio del mes (o fin de mes en los stocks, como reservas o depósitos). Las series mensuales, trimestrales y semestrales se ven igual en las dos vistas: la etiqueta arriba a la derecha de cada gráfico indica la frecuencia.</p>
   <p><b>Período y escala logarítmica:</b> los botones recortan todos los gráficos de la sección. La escala log sirve para series en pesos de muchos años: misma pendiente = misma tasa de crecimiento.</p>
@@ -499,6 +557,7 @@ function renderTab() {
   if (st.tab === 'guia') return renderGuia(m);
   if (sec.special === 'reservas') return renderReservas(m);
   if (sec.special === 'programa') return renderPrograma(m);
+  if (sec.special === 'consumo') return renderConsumo(m);
   m.innerHTML = `<p class="intro">${sec.intro || ''}</p>`;
   const g = document.createElement('div'); g.className = 'grid'; m.appendChild(g);
   sec.charts.forEach(def => card(g, def, st.vista, st.rango[st.vista], st.log));
