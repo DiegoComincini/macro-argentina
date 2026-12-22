@@ -92,8 +92,75 @@ def dnrpa():
                 print("  ", p["name"], p.get("metadata_modified"), [(x["name"][:60], x["url"]) for x in p["resources"]][:4])
         except Exception as e: print(u, e)
 
+
+def sec2():
+    r = g("https://data.sec.gov/submissions/CIK0001099590.json"); j = r.json()
+    rec = pd.DataFrame(j["filings"]["recent"])
+    k = rec[(rec.form == "8-K") & rec["items"].str.contains("2.02", regex=False)]
+    for i, row in enumerate(k.itertuples()):
+        acc = row.accessionNumber.replace("-", "")
+        base = f"https://www.sec.gov/Archives/edgar/data/1099590/{acc}/"
+        if i == 0:
+            for u in (base + "index.json", base, base + row.primaryDocument, base + row.accessionNumber + ".txt", base + row.accessionNumber + "-index.htm"):
+                x = g(u); print(u, x.status_code, len(x.content), repr(re.sub(r"\s+", " ", x.text[:300])))
+        try:
+            x = g(base + row.accessionNumber + ".txt")
+        except Exception as e:
+            print(row.filingDate, e); continue
+        if x.status_code != 200:
+            print(row.filingDate, "HTTP", x.status_code); 
+            if i > 2: break
+            continue
+        docs = re.findall(r"(?s)<DOCUMENT>\s*<TYPE>([^\n<]+).*?<FILENAME>([^\n<]+).*?<TEXT>(.*?)</TEXT>", x.text)
+        print("=====", row.filingDate, [(a.strip(), b.strip(), len(c)) for a, b, c in docs if b.strip().endswith((".htm", ".html"))])
+        for a, b, c in docs:
+            if not a.strip().startswith("EX-99"): continue
+            L = txt(c)
+            hits = [n for n, ln in enumerate(L) if re.search(r"Argentin", ln)]
+            keep = set()
+            for n in hits:
+                ctx = " ".join(L[max(0, n - 3):n + 6])
+                if re.search(r"(?i)items|GMV|volume|FX.?neutral|growth", ctx):
+                    keep |= set(range(max(0, n - 2), min(len(L), n + 4)))
+            prev = None
+            for m in sorted(keep):
+                if prev is not None and m > prev + 1: print("     ..")
+                print("    ", m, L[m][:230]); prev = m
+
+def autos():
+    j = g("https://datos.jus.gob.ar/api/3/action/package_search?q=estadistica+tramites&rows=20").json()["result"]["results"]
+    for p in j:
+        if p["name"] not in ("estadistica-de-tramites-de-automotores", "estadistica-de-tramites-de-motovehiculos"): continue
+        for x in p["resources"]:
+            if "iniciales" in x["url"] and x["url"].endswith(".csv"):
+                r = g(x["url"]); print(p["name"], x["url"], r.status_code, len(r.content), r.headers.get("Last-Modified"))
+                d = pd.read_csv(io.BytesIO(r.content), low_memory=False); print(d.head(3).to_csv(index=False)); print(d.columns.tolist())
+                a = [c for c in d.columns if "anio" in c][0]; m = [c for c in d.columns if "mes" in c][0]; q = [c for c in d.columns if "cantidad" in c][0]
+                t = d.groupby([a, m])[q].sum().reset_index(); t = t[t[a] >= 2010]
+                print("<<<" + p["name"]); print(t.to_csv(index=False, header=False)); print(">>>")
+
+def cons():
+    for i, n in (("4.2_MGCP_2004_T_25", "consumo_orig"), ("74.3_IIBCO_0_M_32", "impo_consumo"), ("74.3_IIR_0_M_23", "impo_resto"), ("81.2_IICIBC_0_T_48", "impo_bc_cant"), ("458.1_VENTAS_TOTADA_0_M_52_56", "shoppings_sa")):
+        try: dg(i, n)
+        except Exception as e: print(n, e)
+    for u in ("https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_12_26.xls", "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_desest_12_26.xls", "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_09_26.xls", "https://www.indec.gob.ar/Nivel4/Tema/3/9/47"):
+        r = g(u); print(u, r.status_code, len(r.content), r.headers.get("Last-Modified"), sorted(set(re.findall(r"ftp/cuadros/economia/[^\"' >]+", r.text)))[:20] if "Nivel4" in u else "")
+
+def meses():
+    for y, m in [(2025, 6), (2025, 9), (2025, 10), (2025, 11), (2025, 12)] + [(2026, k) for k in range(1, 13)]:
+        ok = []
+        for pat in ("informes/series-informe-mensual-pagos-minoristas-", "informes/series-informe-pagos-minoristas-", "Informes/series-informe-mensual-pagos-minoristas-", "informes/series-pagos-minoristas-"):
+            u = f"https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/{pat}{y}-{m:02d}.xlsx"
+            try:
+                r = S.head(u, timeout=40, verify=False, allow_redirects=True)
+                if r.status_code == 200: ok.append((pat, r.headers.get("Last-Modified"), r.headers.get("Content-Length")))
+            except Exception as e: ok.append(str(e)[:60])
+        print(y, m, ok)
+    r = g("https://www.bcra.gob.ar/listado-informe-de-pagos-minoristas/", verify=False)
+    print(r.status_code, len(r.text), sorted(set(re.findall(r'href="([^"]*(?:pagos-minoristas|xlsx)[^"]*)"', r.text)))[:40])
+
 def diagnostico():
-    for f in (sec, bcra, indec, datos, dnrpa):
+    for f in (sec2, autos, cons, meses):
         print(f"\n######## {f.__name__}")
         try: f()
         except Exception: traceback.print_exc(file=sys.stdout)
