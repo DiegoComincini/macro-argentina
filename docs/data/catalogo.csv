@@ -5,9 +5,9 @@ tc_blue,Dólar blue,$ por USD,D,Cambiario,argentinadatos / dolarapi,Mercado info
 tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar legal que surge de comprar y vender bonos en pesos y en dólares en el mercado local.,2026-12-22,1672.6,ok,False
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-22,1762.4,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-17,51577.0,ok,False
-riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-21,785.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-22,474.9123,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-22,88.27,ok,False
+riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-18,805.0,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-22,475.4635,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-22,88.39,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-18,24.5,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-18,22.6,ok,False
@@ -42,20 +42,6 @@ mayoristas_const,Ventas en autoservicios mayoristas a precios constantes,millone
 prest_personales,Préstamos personales al sector privado,millones de $,D,Consumo,BCRA,Stock de préstamos personales en pesos.,2026-12-16,22986174.0,ok,False
 prest_tarjetas,Financiación con tarjetas de crédito,millones de $,D,Consumo,BCRA,Saldo financiado con tarjetas de crédito en pesos.,2026-12-16,24405173.0,ok,False
 consumo_privado,Consumo privado (Cuentas Nacionales),millones de $ corrientes,Q,Consumo,INDEC,"Gasto de consumo de los hogares, trimestral y con rezago de un trimestre.",2025-10-01,656592117.8841,ok,False
-consumo_const,Consumo privado a precios constantes (Cuentas Nacionales),millones de $ de 2004,Q,Consumo,INDEC,"Dato oficial del consumo de los hogares, sin efecto precio. Sale unos 80 días después de cada trimestre.",2026-07-01,518414.5183,ok,False
-consumo_const_sa,"Consumo privado a precios constantes, desestacionalizado",millones de $ de 2004,Q,Consumo,INDEC,Permite comparar cada trimestre con el anterior.,2026-07-01,553472.863,ok,False
-pagos_credito,Pagos con tarjeta de crédito,millones de $,M,Consumo,"BCRA, pagos minoristas","Monto mensual en pesos corrientes, en locales y por internet.",2026-09-01,9639456.55,ok,False
-pagos_debito,Pagos con tarjeta de débito,millones de $,M,Consumo,"BCRA, pagos minoristas",Desde agosto de 2026 el BCRA toma el dato de otra fuente y la serie salta. La versión real (compras_debito_real) está empalmada.,2026-09-01,6750010.4615,ok,False
-pagos_prepagas,Pagos con tarjetas prepagas,millones de $,M,Consumo,"BCRA, pagos minoristas",Tarjetas de billeteras virtuales.,2026-09-01,910688.425,ok,False
-pagos_qr,Pagos con transferencia (QR interoperable),millones de $,M,Consumo,"BCRA, pagos minoristas",Pagos a comercios con QR que se debitan de una cuenta bancaria o de una billetera.,2026-10-01,3190493.9992,ok,False
-extracciones_efectivo,Extracciones de efectivo,millones de $,M,Consumo,"BCRA, pagos minoristas",Cajeros automáticos y extracciones en comercios. Aproxima lo que se gasta en efectivo.,2026-09-01,4839434.5951,ok,False
-ecommerce_credito,Compras por internet con tarjeta de crédito,millones de $,M,Consumo,"BCRA, pagos minoristas",Todas las tiendas online. Empieza en enero de 2024.,2026-09-01,3920470.105,ok,False
-super_online,Ventas online de supermercados,millones de $,M,Consumo,"INDEC, Encuesta de Supermercados","Ventas por canales online de todas las cadenas que releva el INDEC, en pesos corrientes.",2026-09-01,81303.473,ok,False
-super_total,Ventas totales de supermercados,millones de $,M,Consumo,"INDEC, Encuesta de Supermercados","Salón más canales online, en pesos corrientes.",2026-09-01,2453750.4174,ok,False
-super_precios,Precios implícitos de supermercados,índice 2017=100,M,Consumo,"INDEC, Encuesta de Supermercados",Deflactor de las ventas de supermercados. Sirve para pasar a términos reales las ventas online.,2026-09-01,10935.4148,ok,False
-meli_gmv,Mercado Libre Argentina: crecimiento de las ventas (GMV),% i.a. nominal,Q,Consumo,"Mercado Libre, resultados trimestrales","Monto vendido en la plataforma en Argentina, en moneda local. Se carga a mano una vez por trimestre en scripts/consumo.py.",2026-07-01,40.0,ok,False
-patent_autos,Patentamientos de autos 0 km,unidades,M,Consumo,DNRPA,"Primeras inscripciones en el Registro Automotor, todo el país. Incluye utilitarios y camiones.",2026-11-01,39566.0,ok,False
-patent_motos,Patentamientos de motos 0 km,unidades,M,Consumo,DNRPA,"Primeras inscripciones de motos en el Registro Automotor, todo el país.",2026-11-01,72478.0,ok,False
 pf_privado_tradicional,Plazos fijos del sector privado (tradicionales),millones de $,D,Ahorro,BCRA,,2026-12-16,71155155.579,ok,False
 pf_privado_uva,Plazos fijos del sector privado (UVA),millones de $,D,Ahorro,BCRA,,2026-12-16,1409597.421,ok,False
 tasa_pf,Tasa de plazo fijo a 30 días,% TNA,D,Ahorro,BCRA,Tasa promedio que pagan los bancos por plazos fijos a 30 días.,2026-12-18,21.9,ok,False
@@ -73,11 +59,11 @@ gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión fin
 al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-21,88460.0,ok,False
 prest_hipotecarios,Préstamos hipotecarios al sector privado,millones de $,D,Inversión financiera,BCRA,Stock de créditos hipotecarios. Su crecimiento real indica vuelta del crédito de largo plazo.,2026-12-16,10362857.0,ok,False
 var_res_encajes,Variación de reservas por efectivo mínimo (encajes),millones de USD,D,Reservas,BCRA,Cambio diario de los encajes en dólares que los bancos depositan en el BCRA.,2026-12-16,29.9903,ok,False
-usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-22,6.7061,ok,False
+usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-22,6.7065,ok,False
 banda_piso,Piso de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el piso, el BCRA compra dólares. Valores de 2025 calculados con la regla de -1% mensual.",2026-12-22,687.5,ok,False
 banda_techo,Techo de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el techo, el BCRA vende dólares. Valores de 2025 calculados con la regla de +1% mensual.",2026-12-22,2020.08,ok,False
 compras_bcra,Compras de divisas del BCRA,millones de USD,D,Programa,BCRA (variación de reservas por compra de divisas),Dólares que el BCRA compra en el mercado de cambios. En la vista mensual se muestra el total del mes.,2026-12-16,175.5,ok,False
-oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-22,3620.2,ok,False
+oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-22,3637.8,ok,False
 nedd_brutas,"Reservas brutas (planilla NEDD, fin de mes)",millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,48565.45,ok,False
 nedd_oro_oz,Oro en las reservas,millones de onzas troy,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-10-31,1.98,ok,False
 nedd_am_1m,Pasivos en moneda extranjera del BCRA a menos de 1 mes (encajes y depósitos),millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",Sobre todo encajes: dólares de los ahorristas que los bancos depositan en el BCRA.,2026-10-31,15859.35,ok,False
@@ -135,7 +121,7 @@ emae_interanual,"EMAE original, variación interanual",% i.a.,M,Actividad,Cálcu
 super_ia,"Ventas en supermercados (precios constantes), variación interanual",% i.a.,M,Consumo,Cálculo propio,,2026-08-01,-3.742,ok,True
 mayoristas_ia,"Ventas en mayoristas (precios constantes), variación interanual",% i.a.,M,Consumo,Cálculo propio,,2026-08-01,-3.6191,ok,True
 credito_consumo_real_ia,"Crédito al consumo real, variación interanual",% i.a. real,M,Consumo,Cálculo propio,,2026-12-01,-13.7808,ok,True
-consumo_privado_real_ia,"Consumo privado real, variación interanual (deflactado con IPC)",% i.a. real,Q,Consumo,Cálculo propio,"Aproximación propia. Para modelos conviene consumo_oficial_ia, que usa los precios constantes del INDEC.",2025-10-01,3.6271,ok,True
+consumo_privado_real_ia,"Consumo privado real, variación interanual (deflactado con IPC)",% i.a. real,Q,Consumo,Cálculo propio,,2025-10-01,3.6271,ok,True
 pf_privado_real,Plazos fijos privados en pesos de hoy,millones de $ constantes,M,Ahorro,Cálculo propio,,2026-12-01,72564753.0,ok,True
 pf_privado_real_ia,"Plazos fijos privados reales, variación interanual",% i.a. real,M,Ahorro,Cálculo propio,,2026-12-01,1.2547,ok,True
 tasa_pf_real,Tasa real de plazo fijo ex ante (TEA vs. inflación esperada REM),% anual,M,Ahorro,Cálculo propio,,2026-11-01,0.0687,ok,True
@@ -175,20 +161,3 @@ rin_fmi_con_futuros,RIN criterio FMI ajustadas por futuros,millones de USD,M,Res
 venc_gc_12m,"Vencimientos de deuda en moneda extranjera del Gobierno, próximos 12 meses",millones de USD,M,Deuda,Cálculo propio,"Capital más intereses, según la planilla de liquidez del BCRA de cada fin de mes.",2026-10-01,26248.78,ok,True
 venc_bcra_12m,"Pagos en moneda extranjera del BCRA, próximos 12 meses",millones de USD,M,Deuda,Cálculo propio,"Repos, BOPREAL y préstamos que vencen en el año; no incluye encajes ni el swap con China.",2026-10-01,6743.8,ok,True
 cobertura_venc,Reservas netas / vencimientos del Gobierno a 12 meses,veces,M,Deuda,Cálculo propio,Mayor a 1: las reservas netas alcanzan para pagar los vencimientos en dólares del próximo año.,2026-10-01,0.4064,ok,True
-consumo_oficial_ia,"Consumo privado, dato oficial (INDEC)",% i.a.,Q,Consumo,Cálculo propio,"Cuentas Nacionales, a precios constantes.",2026-07-01,-0.7885,ok,True
-compras_credito_real,"Tarjeta de crédito, en pesos de hoy",millones de $ constantes,M,Consumo,Cálculo propio,,2026-09-01,9996537.5584,ok,True
-compras_debito_real,"Tarjeta de débito, en pesos de hoy",millones de $ constantes,M,Consumo,Cálculo propio,Empalmada: desde agosto de 2026 se divide por el salto que dejó el cambio de fuente del BCRA.,2026-09-01,5217191.7216,ok,True
-compras_qr_real,"QR y tarjetas prepagas, en pesos de hoy",millones de $ constantes,M,Consumo,Cálculo propio,,2026-09-01,4159165.2452,ok,True
-efectivo_real,"Extracciones de efectivo, en pesos de hoy",millones de $ constantes,M,Consumo,Cálculo propio,,2026-09-01,5018705.094,ok,True
-pagos_real,"Pagos reales: tarjetas, QR y efectivo",millones de $ constantes,M,Consumo,Cálculo propio,Suma de los cuatro medios de pago en pesos del último mes. Débito empalmado desde agosto de 2026.,2026-09-01,24391599.6192,ok,True
-pagos_real_ia,"Pagos reales, variación interanual del mes",% i.a. real,M,Consumo,Cálculo propio,,2026-09-01,-9.6028,ok,True
-consumo_ind_ia,Indicador de consumo privado (trimestre móvil),% i.a.,M,Consumo,Cálculo propio,"Estima la variación interanual del consumo privado con los pagos reales en tarjeta, QR y efectivo de los últimos 3 meses.",2026-09-01,0.3748,ok,True
-consumo_ind_q,"Indicador de consumo privado, por trimestre",% i.a.,Q,Consumo,Cálculo propio,"El mismo indicador en trimestres calendario, fechado en el primer mes como el dato oficial. Cada punto usa solo los trimestres oficiales anteriores (2022 y 2023 usan la recta de esos dos años).",2026-07-01,0.3748,ok,True
-consumo_ind_min,Indicador de consumo: límite inferior,% i.a.,M,Consumo,Cálculo propio,Indicador menos su error típico fuera de muestra.,2026-09-01,-1.5897,ok,True
-consumo_ind_max,Indicador de consumo: límite superior,% i.a.,M,Consumo,Cálculo propio,Indicador más su error típico fuera de muestra.,2026-09-01,2.3394,ok,True
-meli_real_ia,"Mercado Libre Argentina, ventas reales",% i.a. real,Q,Consumo,Cálculo propio,GMV en moneda local deflactado con el IPC.,2026-07-01,4.8133,ok,True
-super_online_real_ia,"Supermercados, ventas online reales",% i.a. real,Q,Consumo,Cálculo propio,Deflactadas con los precios implícitos de supermercados.,2026-07-01,-6.7064,ok,True
-super_online_pct,Supermercados: peso de la venta online,% de las ventas,M,Consumo,Cálculo propio,,2026-09-01,3.3134,ok,True
-ecommerce_real_ia,"Compras por internet con tarjeta de crédito, reales",% i.a. real,Q,Consumo,Cálculo propio,Deflactadas con el IPC.,2026-07-01,-12.4,ok,True
-patent_autos_ia,"Patentamientos de autos, variación interanual",% i.a.,M,Consumo,Cálculo propio,,2026-11-01,10.764,ok,True
-patent_motos_ia,"Patentamientos de motos, variación interanual",% i.a.,M,Consumo,Cálculo propio,,2026-11-01,37.4069,ok,True
