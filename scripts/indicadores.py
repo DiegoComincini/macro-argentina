@@ -2,6 +2,7 @@
 
 fuente:  datosgob (ID de datos.gob.ar) | bcra (idVariable de la API del BCRA)
          dolar (casa de argentinadatos) | riesgo | yahoo (ticker, factor)
+         consumo (serie de scripts/consumo.py)
 freq:    D diaria | M mensual | Q trimestral | S semestral
 agg:     para diarias, cómo se resume el mes: mean (promedio) o last (fin de mes)
 """
@@ -144,6 +145,49 @@ INDICADORES = [
     dict(clave="consumo_privado", nombre="Consumo privado (Cuentas Nacionales)", unidad="millones de $ corrientes", freq="Q", grupo="Consumo",
          fuente="datosgob", args="166.2_C_NAC_PRIV_0_0_13", fuente_txt="INDEC",
          desc="Gasto de consumo de los hogares, trimestral y con rezago de un trimestre."),
+    # ----- Indicador de consumo privado, consumo online y patentamientos (ver scripts/consumo.py)
+    dict(clave="consumo_const", nombre="Consumo privado a precios constantes (Cuentas Nacionales)", unidad="millones de $ de 2004", freq="Q", grupo="Consumo",
+         fuente="consumo", args="oficial", fuente_txt="INDEC",
+         desc="Dato oficial del consumo de los hogares, sin efecto precio. Sale unos 80 días después de cada trimestre."),
+    dict(clave="consumo_const_sa", nombre="Consumo privado a precios constantes, desestacionalizado", unidad="millones de $ de 2004", freq="Q", grupo="Consumo",
+         fuente="consumo", args="oficial_sa", fuente_txt="INDEC",
+         desc="Permite comparar cada trimestre con el anterior."),
+    dict(clave="pagos_credito", nombre="Pagos con tarjeta de crédito", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="credito", fuente_txt="BCRA, pagos minoristas",
+         desc="Monto mensual en pesos corrientes, en locales y por internet."),
+    dict(clave="pagos_debito", nombre="Pagos con tarjeta de débito", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="debito", fuente_txt="BCRA, pagos minoristas",
+         desc="Desde agosto de 2026 el BCRA toma el dato de otra fuente y la serie salta. La versión real (compras_debito_real) está empalmada."),
+    dict(clave="pagos_prepagas", nombre="Pagos con tarjetas prepagas", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="prepagas", fuente_txt="BCRA, pagos minoristas",
+         desc="Tarjetas de billeteras virtuales."),
+    dict(clave="pagos_qr", nombre="Pagos con transferencia (QR interoperable)", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="qr", fuente_txt="BCRA, pagos minoristas",
+         desc="Pagos a comercios con QR que se debitan de una cuenta bancaria o de una billetera."),
+    dict(clave="extracciones_efectivo", nombre="Extracciones de efectivo", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="efectivo", fuente_txt="BCRA, pagos minoristas",
+         desc="Cajeros automáticos y extracciones en comercios. Aproxima lo que se gasta en efectivo."),
+    dict(clave="ecommerce_credito", nombre="Compras por internet con tarjeta de crédito", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="ecommerce", fuente_txt="BCRA, pagos minoristas",
+         desc="Todas las tiendas online. Empieza en enero de 2024."),
+    dict(clave="super_online", nombre="Ventas online de supermercados", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="super_online", fuente_txt="INDEC, Encuesta de Supermercados",
+         desc="Ventas por canales online de todas las cadenas que releva el INDEC, en pesos corrientes."),
+    dict(clave="super_total", nombre="Ventas totales de supermercados", unidad="millones de $", freq="M", grupo="Consumo",
+         fuente="consumo", args="super_total", fuente_txt="INDEC, Encuesta de Supermercados",
+         desc="Salón más canales online, en pesos corrientes."),
+    dict(clave="super_precios", nombre="Precios implícitos de supermercados", unidad="índice 2017=100", freq="M", grupo="Consumo",
+         fuente="consumo", args="super_precios", fuente_txt="INDEC, Encuesta de Supermercados",
+         desc="Deflactor de las ventas de supermercados. Sirve para pasar a términos reales las ventas online."),
+    dict(clave="meli_gmv", nombre="Mercado Libre Argentina: crecimiento de las ventas (GMV)", unidad="% i.a. nominal", freq="Q", grupo="Consumo",
+         fuente="consumo", args="meli_gmv", fuente_txt="Mercado Libre, resultados trimestrales",
+         desc="Monto vendido en la plataforma en Argentina, en moneda local. Se carga a mano una vez por trimestre en scripts/consumo.py."),
+    dict(clave="patent_autos", nombre="Patentamientos de autos 0 km", unidad="unidades", freq="M", grupo="Consumo",
+         fuente="consumo", args="automotores", fuente_txt="DNRPA",
+         desc="Primeras inscripciones en el Registro Automotor, todo el país. Incluye utilitarios y camiones."),
+    dict(clave="patent_motos", nombre="Patentamientos de motos 0 km", unidad="unidades", freq="M", grupo="Consumo",
+         fuente="consumo", args="motovehiculos", fuente_txt="DNRPA",
+         desc="Primeras inscripciones de motos en el Registro Automotor, todo el país."),
     # ================= Ahorro
     dict(clave="pf_privado_tradicional", nombre="Plazos fijos del sector privado (tradicionales)", unidad="millones de $", freq="D", grupo="Ahorro",
          fuente="bcra", args=96, fuente_txt="BCRA", agg="last", desc=""),

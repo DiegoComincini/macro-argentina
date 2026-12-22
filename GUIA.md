@@ -79,10 +79,41 @@ Lectura cruzada: si el dólar sube más rápido que la inflación, el tipo de ca
 **Posición en futuros:** sección IV de la misma planilla: contratos de dólar futuro y forwards del BCRA que se liquidan en pesos. No cambian las reservas, pero una posición vendida grande es un compromiso que se paga con emisión si el dólar sube (en 2015 llegó a USD 15.000 M; en 2026 es casi cero). La serie “RIN criterio FMI ajustadas por futuros” le resta la posición vendida.
 
 ### Consumo
+**Indicador de consumo privado (mensual).** Estima la variación interanual del consumo privado antes de que el INDEC la publique:
+1. *Pagos reales:* tarjetas de crédito, débito y prepagas, QR interoperable y extracciones de efectivo (BCRA, informe de pagos minoristas), divididos por el IPC.
+2. Se toma su variación interanual en los últimos tres meses.
+3. Una recta la lleva a la escala del dato oficial: Indicador = 6,3 + 0,56 × pagos reales (coeficientes de diciembre de 2026, estimados por MCO con los trimestres desde 2022). Se recalcula sola con cada dato nuevo del INDEC.
+
+Los pagos de un mes salen unos 58 días después. El consumo del INDEC sale unos 80 días después de terminado el trimestre.
+
+**Qué tan válido es.** Cada trimestre desde 2024 se estimó con la recta de los trimestres anteriores y se comparó con el INDEC. A diciembre de 2026:
+- Correlación de 0,92 en 19 trimestres. Sin los dos primeros de 2024, los de la recesión, es 0,88.
+- Error típico (RMSE) de 2,0 puntos. Suponer que el consumo no cambió desde el último dato da 2,7.
+- Acierta si el consumo acelera o frena en 9 de 11 trimestres. Esa referencia simple acierta en 10.
+- Mercado Libre solo tiene un error de 7,0 puntos y los supermercados online, de 7,3.
+
+La tabla completa está en la sección Consumo del dashboard y se recalcula en cada corrida.
+
+**Límites, sobre todo para modelos:**
+- Con 11 trimestres, la ventaja sobre la referencia simple no es estadísticamente significativa (Diebold-Mariano, t = −1,0).
+- Se eligió entre unas doce series candidatas, así que el error a futuro puede ser algo mayor que el de la prueba.
+- La prueba usa los datos como están publicados hoy, no como salieron en su momento.
+- La recta no sirve antes de 2022: en 2019 la constante era −4,3, y si se incluye la pandemia el R² cae a 0,02.
+- Sirve para la variación interanual. Contra el trimestre anterior casi no mejora a suponer que no hubo cambio.
+- En `consumo_ind_q`, 2022 y 2023 usan la recta de esos mismos dos años. Para evaluar fuera de muestra, usá desde 2024.
+- No ve las transferencias a un alias ni los pagos entre cuentas de una misma billetera.
+
+**Quiebre de agosto de 2026.** Desde ese mes el BCRA toma los datos de tarjetas de otro régimen informativo (Com. A 8310). Las compras con débito subieron 21% real de julio a agosto, cuando en los nueve años anteriores habían bajado entre 8% y 22%. Los otros medios de pago no muestran un salto así. El indicador divide el débito desde agosto por 1,34, que es la diferencia con la mediana de los años anteriores. Sin esa corrección, el tercer trimestre de 2026 daba +2,8% en lugar de +0,4%; el INDEC informó −0,8%. `pagos_debito` tiene el dato original y `compras_debito_real`, el corregido.
+
+**Consumo online.** Ventas de Mercado Libre en Argentina (GMV de sus resultados trimestrales), ventas online de supermercados (INDEC, todas las cadenas) y compras por internet con tarjeta de crédito (BCRA, desde 2024). Muestran el cambio de canal, no el consumo total: en el cuarto trimestre de 2023 las ventas reales de Mercado Libre crecieron 23% y el consumo privado cayó 2%.
+
+**Patentamientos (DNRPA).** Autos y motos 0 km inscriptos en todo el país. Son bienes durables, muy sensibles al crédito y al dólar.
+
+**Consumo privado (Cuentas Nacionales, trimestral).** El dato oficial. `consumo_const` está a precios de 2004 y `consumo_const_sa`, desestacionalizado: son los que conviene usar en modelos. `consumo_privado_real_ia` es una aproximación más vieja, deflactada con el IPC.
+
 **Ventas en supermercados y mayoristas (INDEC, a precios constantes).** Consumo masivo; se leen en variación interanual. La serie desestacionalizada de supermercados permite ver el mes contra mes.
+
 **Crédito al consumo (préstamos personales + tarjetas, BCRA).** En términos reales: si crece, el consumo se está financiando con deuda.
-**Consumo privado (Cuentas Nacionales, trimestral).** Es el dato “oficial” del consumo; deflactado con el IPC como aproximación.
-Los **patentamientos** no están: ACARA/SIOMAA no publica una serie con acceso automático.
 
 ### Ahorro
 **Tasa real de plazo fijo:** TEA del plazo fijo a 30 días contra la inflación esperada (REM). Positiva = el plazo fijo le gana a la inflación esperada.
@@ -120,6 +151,8 @@ La **tasa de ahorro nacional** de Cuentas Nacionales no está incluida porque su
 | Desestacionalización y tasas 3m/3m | Cálculo propio (X-13) | Automática |
 | Reservas netas, criterio FMI, futuros, vencimientos a 12 meses | Planilla NEDD del BCRA (PDF mensual) | Automática |
 | Bandas cambiarias y compras del BCRA | Excel y API del BCRA | Automática |
+| Indicador de consumo, medios de pago, supermercados online, patentamientos y consumo oficial | BCRA, INDEC y DNRPA | Automática |
+| Ventas de Mercado Libre en Argentina | Sus resultados trimestrales | Manual (`MELI_GMV` en `scripts/consumo.py`, un número por trimestre) |
 | Metas del FMI, resultados oficiales y desembolsos | Informes del FMI | Manual (`scripts/programa.py`) |
 | Perfil de vencimientos por año | Secretaría de Finanzas (solo gráfico) | No incluido (ver alternativas) |
 
@@ -136,6 +169,6 @@ La **tasa de ahorro nacional** de Cuentas Nacionales no está incluida porque su
 - **Frecuencias:** `mensual.csv` ya trae todo a frecuencia mensual (diarias promediadas; reservas a fin de mes). Para trimestrales, agregá con promedio o último valor según sea flujo o stock.
 - **Series en pesos:** no son estacionarias. Trabajá en logaritmos y diferencias (`Δlog`), o usá las versiones reales e interanuales ya calculadas.
 - **Estacionalidad:** las series “originales” (EMAE original, comercio, fiscal, recaudación) tienen estacionalidad marcada: usá dummies mensuales, las versiones “s.e.” ya calculadas con X-13 o variaciones interanuales. Ojo: si desestacionalizás y después estimás con dummies, estás sacando la estacionalidad dos veces.
-- **Quiebres estructurales:** IPC con apagón 2007-2015 (el INDEC reconstruyó la serie nacional desde dic-2016); cepo 2011-2015 y 2019-2025; cambio de régimen cambiario en 2025. Considerá dummies o submuestras.
+- **Quiebres estructurales:** IPC con apagón 2007-2015 (el INDEC reconstruyó la serie nacional desde dic-2016); cepo 2011-2015 y 2019-2025; cambio de régimen cambiario en 2025; pagos con débito desde agosto de 2026 (ver Consumo). Considerá dummies o submuestras.
 - **Brechas:** existen solo bajo controles cambiarios; fuera de ellos son ruido cercano a cero.
 - **Revisión de datos:** INDEC revisa EMAE y comercio. Si corrés modelos en tiempo real, guardá una copia del CSV con la fecha (el historial del repo también guarda cada versión).

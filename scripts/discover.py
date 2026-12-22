@@ -115,7 +115,14 @@ def other():
 if __name__ == "__main__":
     qs = [x.strip() for a in sys.argv[1:] for x in a.split(";") if x.strip()]
     for q in (qs or QUERIES):
-        if q.startswith("url:"):
+        if q.startswith("modulo:"):
+            # modulo:<nombre>: corre diagnostico() de scripts/<nombre>.py (prueba una fuente nueva desde Actions)
+            import importlib
+            try:
+                importlib.import_module(q[7:]).diagnostico()
+            except Exception as e:
+                print(f"\n### {q}: ERROR {type(e).__name__}: {e}")
+        elif q.startswith("url:"):
             try:
                 r = S.get(q[4:], timeout=60)
                 print(f"\n### {q}: HTTP {r.status_code} {r.text[:700]}")
