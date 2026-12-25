@@ -69,11 +69,11 @@ impo_bk,Importaciones de bienes de capital,millones de USD,M,Inversión real,IND
 fbcf,Formación bruta de capital fijo (inversión),millones de $ corrientes,Q,Inversión real,INDEC,Trimestral.,2025-10-01,147017020.3411,ok,False
 merval,Índice Merval,puntos,D,Inversión financiera,BYMA vía datos.gob.ar y Yahoo Finance,"Principales acciones argentinas, en pesos. Historia disponible hasta abril de 2024 (datos.gob.ar); para el seguimiento diario usar el ETF ARGT.",2026-10-16,2848945.25,ok,False
 argt,Acciones argentinas en dólares (ETF ARGT),USD por cuotaparte,D,Inversión financiera,NYSE Arca vía Yahoo Finance,"ETF que replica las principales acciones argentinas, cotizado en Nueva York. Se actualiza todos los días y sirve como Merval en dólares.",2026-12-24,73.89,ok,False
-gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-23,91350.0,ok,False
-al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-23,88300.0,ok,False
+gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-24,91660.0,ok,False
+al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-24,88550.0,ok,False
 prest_hipotecarios,Préstamos hipotecarios al sector privado,millones de $,D,Inversión financiera,BCRA,Stock de créditos hipotecarios. Su crecimiento real indica vuelta del crédito de largo plazo.,2026-12-21,10488340.0,ok,False
 var_res_encajes,Variación de reservas por efectivo mínimo (encajes),millones de USD,D,Reservas,BCRA,Cambio diario de los encajes en dólares que los bancos depositan en el BCRA.,2026-12-21,128.0994,ok,False
-usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-24,6.6693,ok,False
+usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-25,6.671,ok,False
 banda_piso,Piso de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el piso, el BCRA compra dólares. Valores de 2025 calculados con la regla de -1% mensual.",2026-12-24,686.51,ok,False
 banda_techo,Techo de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el techo, el BCRA vende dólares. Valores de 2025 calculados con la regla de +1% mensual.",2026-12-24,2022.91,ok,False
 compras_bcra,Compras de divisas del BCRA,millones de USD,D,Programa,BCRA (variación de reservas por compra de divisas),Dólares que el BCRA compra en el mercado de cambios. En la vista mensual se muestra el total del mes.,2026-12-21,71.0,ok,False
@@ -100,8 +100,8 @@ pf_privado,Plazos fijos del sector privado (total),millones de $,D,Ahorro,Cálcu
 tasa_pf_tea,"Tasa de plazo fijo 30 días, efectiva anual",% TEA,D,Ahorro,Cálculo propio,,2026-12-23,24.9016,ok,True
 depositos_usd_usd,Depósitos en dólares del sector privado,millones de USD,M,Ahorro,Cálculo propio,,2026-09-01,41514.4211,ok,True
 merval_ccl,Merval en dólares CCL,USD,D,Inversión financiera,Cálculo propio,,2026-10-16,1758.0656,ok,True
-gd30_usd,GD30 en dólares (precio en pesos / CCL),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-23,52.1613,ok,True
-al30_usd,AL30 en dólares (precio en pesos / MEP),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-23,53.0936,ok,True
+gd30_usd,GD30 en dólares (precio en pesos / CCL),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-24,52.3383,ok,True
+al30_usd,AL30 en dólares (precio en pesos / MEP),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-24,45.9094,ok,True
 encajes_usd,Encajes en dólares (estimados),millones de USD,D,Reservas,Cálculo propio,,2026-12-22,18234.321,ok,True
 swap_china_usd,Swap con China valuado en dólares,millones de USD,D,Reservas,Cálculo propio,,2026-12-22,19387.9372,ok,True
 repos_usd,Repos y otros pagos del BCRA a 12 meses,millones de USD,D,Reservas,Cálculo propio,,2026-12-22,2509.99,ok,True
