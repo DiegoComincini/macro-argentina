@@ -5,9 +5,9 @@ tc_blue,Dólar blue,$ por USD,D,Cambiario,argentinadatos / dolarapi,Mercado info
 tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar legal que surge de comprar y vender bonos en pesos y en dólares en el mercado local.,2026-12-31,1667.5,ok,False
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2026-12-31,1750.6,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-28,52765.0,ok,False
-riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-29,803.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-31,463.6136,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-31,86.5,ok,False
+riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-30,801.0,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-31,466.7368,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-31,90.25,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-29,25.5,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-29,24.85,ok,False
@@ -19,7 +19,7 @@ m2,M2,millones de $,D,Monetario,BCRA,Circulante en poder del público más cuent
 ipc,"IPC nacional, nivel general",índice dic-2016=100,M,Precios,INDEC,Índice de precios al consumidor. De acá salen la inflación mensual e interanual.,2026-11-01,12977.7211,ok,False
 ipc_bcra,Inflación mensual publicada por el BCRA,% m/m,M,Precios,INDEC vía BCRA,"Mismo dato del INDEC, que el BCRA carga el día de la publicación. Se usa para completar el IPC cuando datos.gob.ar todavía no lo actualizó.",2026-11-30,1.5,ok,False
 rem_12m,Inflación esperada próximos 12 meses (REM),% i.a.,M,Precios,BCRA - REM,Mediana de lo que esperan los analistas que encuesta el BCRA. Sirve para calcular la tasa real ex ante.,2026-11-30,23.5,ok,False
-ipc_nucleo,IPC núcleo,índice dic-2016=100,M,Precios,INDEC,Inflación sin regulados ni estacionales: la que mejor refleja la tendencia de fondo y la política monetaria.,2026-11-01,13030.6532,ok,False
+ipc_nucleo,IPC núcleo,índice dic-2016=100,M,Precios,INDEC,Inflación sin regulados ni estacionales: la que mejor refleja la tendencia de fondo y la política monetaria.,2026-11-01,13030.6532,"error: HTTPSConnectionPool(host='www.indec.gob.ar', port=443): Max retries exceeded with url: /ftp/cuadros/economia/serie_ipc_d",False
 ipc_regulados,IPC regulados,índice dic-2016=100,M,Precios,INDEC,"Precios fijados o influidos por el Estado: tarifas de luz, gas y agua, combustibles, transporte, prepagas, cigarrillos y educación formal.",2026-11-01,13973.0485,ok,False
 ipc_estacionales,IPC estacionales,índice dic-2016=100,M,Precios,INDEC,"Frutas, verduras, ropa exterior, turismo y transporte por turismo: suben o bajan según la época del año.",2026-11-01,10914.1091,ok,False
 ipc_bienes,IPC bienes,índice dic-2016=100,M,Precios,INDEC,,2026-11-01,12568.4478,ok,False
@@ -68,16 +68,16 @@ ipi_original,"IPI manufacturero, serie original",índice 2004=100,M,Inversión r
 impo_bk,Importaciones de bienes de capital,millones de USD,M,Inversión real,INDEC - ICA,Maquinaria y equipos importados: la parte de la inversión que se hace con dólares.,2026-09-01,1412.9494,ok,False
 fbcf,Formación bruta de capital fijo (inversión),millones de $ corrientes,Q,Inversión real,INDEC,Trimestral.,2025-10-01,147017020.3411,ok,False
 merval,Índice Merval,puntos,D,Inversión financiera,BYMA vía datos.gob.ar y Yahoo Finance,"Principales acciones argentinas, en pesos. Historia disponible hasta abril de 2024 (datos.gob.ar); para el seguimiento diario usar el ETF ARGT.",2026-10-16,2848945.25,ok,False
-argt,Acciones argentinas en dólares (ETF ARGT),USD por cuotaparte,D,Inversión financiera,NYSE Arca vía Yahoo Finance,"ETF que replica las principales acciones argentinas, cotizado en Nueva York. Se actualiza todos los días y sirve como Merval en dólares.",2026-12-30,71.21,ok,False
+argt,Acciones argentinas en dólares (ETF ARGT),USD por cuotaparte,D,Inversión financiera,NYSE Arca vía Yahoo Finance,"ETF que replica las principales acciones argentinas, cotizado en Nueva York. Se actualiza todos los días y sirve como Merval en dólares.",2026-12-31,71.205,ok,False
 gd30,"Bono GD30 (ley Nueva York), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-30,91600.0,ok,False
 al30,"Bono AL30 (ley argentina), precio en pesos",$ por 100 VN,D,Inversión financiera,BYMA vía data912,,2026-12-30,89200.0,ok,False
 prest_hipotecarios,Préstamos hipotecarios al sector privado,millones de $,D,Inversión financiera,BCRA,Stock de créditos hipotecarios. Su crecimiento real indica vuelta del crédito de largo plazo.,2026-12-24,10575301.0,ok,False
 var_res_encajes,Variación de reservas por efectivo mínimo (encajes),millones de USD,D,Reservas,BCRA,Cambio diario de los encajes en dólares que los bancos depositan en el BCRA.,2026-12-24,132.4147,ok,False
-usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-31,6.6635,ok,False
+usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se usa para valuar en dólares el swap con China (130.000 millones de yuanes).,2026-12-31,6.6543,ok,False
 banda_piso,Piso de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el piso, el BCRA compra dólares. Valores de 2025 calculados con la regla de -1% mensual.",2026-12-31,683.07,ok,False
 banda_techo,Techo de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el techo, el BCRA vende dólares. Valores de 2025 calculados con la regla de +1% mensual.",2026-12-31,2032.88,ok,False
 compras_bcra,Compras de divisas del BCRA,millones de USD,D,Programa,BCRA (variación de reservas por compra de divisas),Dólares que el BCRA compra en el mercado de cambios. En la vista mensual se muestra el total del mes.,2026-12-24,0.0,ok,False
-oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-31,3541.7,ok,False
+oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-31,3590.3,ok,False
 nedd_brutas,"Reservas brutas (planilla NEDD, fin de mes)",millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-11-30,47433.67,ok,False
 nedd_oro_oz,Oro en las reservas,millones de onzas troy,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-11-30,1.98,ok,False
 nedd_am_1m,Pasivos en moneda extranjera del BCRA a menos de 1 mes (encajes y depósitos),millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",Sobre todo encajes: dólares de los ahorristas que los bancos depositan en el BCRA.,2026-11-30,15628.79,ok,False
@@ -100,8 +100,8 @@ pf_privado,Plazos fijos del sector privado (total),millones de $,D,Ahorro,Cálcu
 tasa_pf_tea,"Tasa de plazo fijo 30 días, efectiva anual",% TEA,D,Ahorro,Cálculo propio,,2026-12-29,25.7504,ok,True
 depositos_usd_usd,Depósitos en dólares del sector privado,millones de USD,M,Ahorro,Cálculo propio,,2026-09-01,41514.4211,ok,True
 merval_ccl,Merval en dólares CCL,USD,D,Inversión financiera,Cálculo propio,,2026-10-16,1758.0656,ok,True
-gd30_usd,GD30 en dólares (precio en pesos / CCL),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-30,52.4478,ok,True
-al30_usd,AL30 en dólares (precio en pesos / MEP),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-30,53.7771,ok,True
+gd30_usd,GD30 en dólares (precio en pesos / CCL),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-30,52.3249,ok,True
+al30_usd,AL30 en dólares (precio en pesos / MEP),USD por 100 VN,D,Inversión financiera,Cálculo propio,,2026-12-30,53.4933,ok,True
 encajes_usd,Encajes en dólares (estimados),millones de USD,D,Reservas,Cálculo propio,,2026-12-28,18650.3467,ok,True
 swap_china_usd,Swap con China valuado en dólares,millones de USD,D,Reservas,Cálculo propio,,2026-12-28,19387.9372,ok,True
 repos_usd,Repos y otros pagos del BCRA a 12 meses,millones de USD,D,Reservas,Cálculo propio,,2026-12-28,2509.99,ok,True
