@@ -1,13 +1,13 @@
 clave,nombre,unidad,frecuencia,grupo,fuente,descripcion,ultima_fecha,ultimo_valor,estado,derivada
 tc_mayorista,Dólar oficial mayorista (A3500),$ por USD,D,Cambiario,BCRA,Precio al que operan bancos y empresas en el mercado oficial. Es la referencia del régimen cambiario.,2026-12-30,1628.805,ok,False
-tc_minorista,Dólar oficial minorista,$ por USD,D,Cambiario,argentinadatos / dolarapi,Precio de venta al público en bancos.,2026-12-30,1655.0,ok,False
+tc_minorista,Dólar oficial minorista,$ por USD,D,Cambiario,argentinadatos / dolarapi,Precio de venta al público en bancos.,2026-12-31,1655.0,ok,False
 tc_blue,Dólar blue,$ por USD,D,Cambiario,argentinadatos / dolarapi,Mercado informal. Refleja la demanda de cobertura fuera del sistema.,2027-01-01,1715.0,ok,False
 tc_mep,Dólar MEP (bolsa),$ por USD,D,Cambiario,argentinadatos / dolarapi,Dólar legal que surge de comprar y vender bonos en pesos y en dólares en el mercado local.,2027-01-01,1667.5,ok,False
 tc_ccl,Dólar contado con liquidación (CCL),$ por USD,D,Cambiario,argentinadatos / dolarapi,"Como el MEP, pero los dólares quedan en una cuenta del exterior. Es el que usan las empresas para girar fondos.",2027-01-01,1750.6,ok,False
 reservas,Reservas internacionales brutas,millones de USD,D,Externo,BCRA,Activos externos del BCRA. Las brutas incluyen pasivos como el swap con China y encajes; las netas (no publicadas oficialmente) los descuentan.,2026-12-28,52765.0,ok,False
-riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-30,801.0,ok,False
-soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-31,466.1857,ok,False
-petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-31,90.26,ok,False
+riesgo_pais,Riesgo país (EMBI Argentina),puntos básicos,D,Externo,JP Morgan vía argentinadatos,Sobretasa que paga la deuda argentina en dólares sobre los bonos del Tesoro de EE.UU. 100 pb = 1 punto porcentual.,2026-12-31,801.0,ok,False
+soja,Soja (futuro CBOT),USD por tonelada,D,Externo,CBOT vía Yahoo Finance,Principal producto de exportación argentino. Precios altos implican más dólares por exportaciones.,2026-12-31,469.7682,ok,False
+petroleo,Petróleo Brent,USD por barril,D,Externo,ICE vía Yahoo Finance,"Relevante por Vaca Muerta: con el superávit energético, un Brent alto ya favorece a la balanza.",2026-12-31,90.33,ok,False
 tasa_politica,Tasa de política monetaria,% TNA,D,Monetario,BCRA,"Tasa de referencia del BCRA. Se discontinuó en julio de 2025, cuando el BCRA dejó de fijar una tasa de política explícita; desde entonces la referencia son BADLAR, TAMAR y la caución.",2025-07-10,29.0,ok,False
 tamar,Tasa TAMAR bancos privados,% TNA,D,Monetario,BCRA,Tasa por plazos fijos mayoristas (más de $1.000 millones). Referencia para créditos y bonos a tasa variable.,2026-12-29,25.5,ok,False
 caucion,Tasa de pases entre terceros a 1 día,% TNA,D,Monetario,BCRA,Costo del dinero a 1 día entre bancos y otros agentes. Hoy es la tasa más cercana a una tasa de política.,2026-12-29,24.85,ok,False
@@ -77,7 +77,7 @@ usdcny,Tipo de cambio yuan por dólar,CNY por USD,D,Reservas,Yahoo Finance,Se us
 banda_piso,Piso de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el piso, el BCRA compra dólares. Valores de 2025 calculados con la regla de -1% mensual.",2026-12-31,683.07,ok,False
 banda_techo,Techo de la banda cambiaria,$ por USD,D,Programa,BCRA (Excel de bandas cambiarias),"Si el mayorista toca el techo, el BCRA vende dólares. Valores de 2025 calculados con la regla de +1% mensual.",2026-12-31,2032.88,ok,False
 compras_bcra,Compras de divisas del BCRA,millones de USD,D,Programa,BCRA (variación de reservas por compra de divisas),Dólares que el BCRA compra en el mercado de cambios. En la vista mensual se muestra el total del mes.,2026-12-24,0.0,ok,False
-oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-31,3588.8999,ok,False
+oro_usd,Oro (futuro COMEX),USD por onza troy,D,Reservas,COMEX vía Yahoo Finance,Se usa para medir las reservas a precios del programa con el FMI (sin el efecto del precio del oro).,2026-12-31,3596.7,ok,False
 nedd_brutas,"Reservas brutas (planilla NEDD, fin de mes)",millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-11-30,47433.67,ok,False
 nedd_oro_oz,Oro en las reservas,millones de onzas troy,M,Reservas,"BCRA, planilla NEDD/SDDS",,2026-11-30,1.98,ok,False
 nedd_am_1m,Pasivos en moneda extranjera del BCRA a menos de 1 mes (encajes y depósitos),millones de USD,M,Reservas,"BCRA, planilla NEDD/SDDS",Sobre todo encajes: dólares de los ahorristas que los bancos depositan en el BCRA.,2026-11-30,15628.79,ok,False
